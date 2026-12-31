@@ -28,7 +28,7 @@ type Props = {
 	images: AdminMediaImageItem[];
 	collectionOptions?: MediaCollectionOption[];
 	menuParents: MenuParentChoice;
-	canEditLayouts?: boolean;
+	askOrion?: boolean;
 	slotLayouts?: SlotLayoutChoice[];
 	// The site's pages, for the link picker.
 	sitePages?: { path: string; title: string }[];
@@ -47,7 +47,7 @@ const {
 	images,
 	collectionOptions = [],
 	menuParents,
-	canEditLayouts = false,
+	askOrion = false,
 	slotLayouts = [],
 	sitePages = [],
 	siteProfile,

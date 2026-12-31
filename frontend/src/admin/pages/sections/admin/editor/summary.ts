@@ -49,7 +49,7 @@ function sectionSummary(card: Element): string {
 	if (type === 'slot_section') {
 		const values = (readSlotContent(card).values ?? {}) as Record<string, unknown>;
 		const first = Object.values(values).find((value) => typeof value === 'string' && value.trim());
-		return typeof first === 'string' ? first : 'Custom layout';
+		return typeof first === 'string' ? first : 'Ready-made layout';
 	}
 	const content = summaryContent(card);
 	if (type === 'hero' && (card as HTMLElement).dataset.sectionLayout === 'hero.statement') return String(content.quote || 'Statement section');

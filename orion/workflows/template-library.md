@@ -22,31 +22,22 @@ at once**. The library needs the care of a product, not of a folder.
 
 ## What the library is today
 
-Twenty templates, each a file in `backend/app/cms/slot_layouts/templates/<job>/`,
-one folder per job (opening, showcase, story, proof, information, next_step):
+Ten templates, each a file in `backend/app/cms/slot_layouts/templates/<job>/`,
+one folder per job (showcase, story, proof, information, next_step). Since
+DES-ONE-7 the library holds only the layouts Picture First draws (`draws.json`);
+the others written for earlier designs were removed, and there are no
+hand-written layouts. Scroll collection, doorways and picture scenes are
+described in `frontend/src/site/designs.md`.
 
 | Template | What it is | Looks | For |
 |---|---|---|---|
-| hero | the first thing visitors see | beside, over photo, centered, editorial, panorama | all |
 | story (feature_split) | photo and words | photo left, photo right, soft band | all |
 | text | paragraphs | left, centered, title beside, article | all |
-| features (card_row) | cards in a row | three across, two across, soft band | all |
-| collection showcase | pieces from a collection, kept up to date | grid, large first, soft band, reveal (name and price on hover) | shops, creative work, makers |
-| moving gallery | one or two rows of a collection's pieces drifting slowly across, words between; name and price on hover | two rows, one row, words first, soft band | makers, shops, creative work |
 | photos (gallery_strip) | photos or project studies, with optional labels, titles and links | row, grid, mosaic, editorial, contrast | all |
-| quote | one quotation | centered, beside photo, soft band | all |
-| testimonials | what customers say | cards, large, plain | all |
 | questions and answers | a list that opens | stacked, title beside, soft band | all |
 | list of links | press, documents, other sites | stacked, title beside, soft band | all |
 | call to action | one clear next step | soft, accent, plain | all |
 | contact and visit | how to reach and find them | beside photo, in a row, panel | all |
-| collections | a card per collection | cards, tiles, wide, soft band, reveal (name on hover) | makers, shops |
-| featured piece | one piece, large, with its story | photo left, photo right, open | makers, shops |
-| the material or process | steps | row, alternating, numbers | makers, creative and professional services |
-| commissions | how to order one | panels, beside, line | makers, creative services |
-| service overview | numbered, text-only service summaries | columns, stacked | all |
-| process overview | one overview photo beside a numbered sequence | photo left, photo right | all |
-| enquiry introduction | closing invitation with an expandable explanation, not a form | band, plain | all |
 
 The approved brand-led homepage was saved as **Blueprint v1**, a named
 header/body/footer/theme combination with a one-page recipe. Blueprint, the

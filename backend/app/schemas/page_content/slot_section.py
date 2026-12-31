@@ -13,7 +13,7 @@ from urllib.parse import urlsplit
 
 from pydantic import Field, field_validator, model_validator
 
-from app.cms.slot_layouts.builtin import BUILTIN_LAYOUTS, CUSTOM_LAYOUT
+from app.cms.slot_layouts.builtin import BUILTIN_LAYOUTS
 from app.cms.slot_layouts.css import MAX_CSS, scoped_css
 from app.cms.slot_layouts.headings import heading_tree
 from app.cms.slot_layouts.html import MAX_SOURCE, compile_layout
@@ -24,32 +24,17 @@ from ._common import SectionBase, StrictModel
 _SECTION_ID = re.compile(r"[A-Za-z0-9_-]{1,80}")
 
 
+# Exactly the layouts Picture First draws (BUILTIN_LAYOUTS; draws.json). @clause DES-ONE-7
 SlotLayoutKey = Literal[
-    "slot_section.custom",
-    "slot_section.hero",
-    "slot_section.piece_banner",
     "slot_section.feature_split",
-    "slot_section.scroll_story",
     "slot_section.text",
-    "slot_section.card_row",
-    "slot_section.collection_showcase",
-    "slot_section.moving_gallery",
     "slot_section.scroll_collection",
     "slot_section.gallery_strip",
     "slot_section.doorways",
-    "slot_section.quote",
-    "slot_section.testimonials",
     "slot_section.faq",
     "slot_section.link_list",
     "slot_section.call_to_action",
     "slot_section.contact_visit",
-    "slot_section.collections",
-    "slot_section.featured_piece",
-    "slot_section.process",
-    "slot_section.commissions",
-    "slot_section.service_overview",
-    "slot_section.process_overview",
-    "slot_section.enquiry_intro",
     "slot_section.picture_scenes",
 ]
 
@@ -89,7 +74,7 @@ def check_doors(values: dict[str, Any]) -> None:
 
 
 class SlotSectionContent(StrictModel):
-    # Written by hand for a custom layout; filled in from the built-in one otherwise.
+    # Filled in from the built-in layout on every save; whatever is sent is replaced.
     source: str = Field("", max_length=MAX_SOURCE)
     css: str = Field("", max_length=MAX_CSS)
     values: dict[str, Any] = Field(default_factory=dict)
@@ -124,17 +109,14 @@ class SlotSection(SectionBase):
                     raise ValueError(f"{key} must be {' or '.join(choices)}")
         if self.layout == "slot_section.doorways":
             check_doors(self.content.values)
-        builtin = BUILTIN_LAYOUTS.get(self.layout)
+        builtin = BUILTIN_LAYOUTS[self.layout]
         variant = self.settings.get("variant")
         self.settings = {name: value for name, value in self.settings.items() if name != "variant"}
-        if builtin is not None:
-            # A built-in layout is always the one FaberMax ships, whatever was sent.
-            self.content.source, self.content.css = builtin.source, builtin.css
-            # A look it does not have (or no longer has) is its default look.
-            known = {item.key for item in builtin.variants}
-            self.settings["variant"] = variant if variant in known else builtin.default_variant
-        elif self.layout == CUSTOM_LAYOUT and not self.content.source:
-            raise ValueError("a custom layout needs its HTML")
+        # The layout is always the one FaberMax ships, whatever was sent.
+        self.content.source, self.content.css = builtin.source, builtin.css
+        # A look it does not have (or no longer has) is its default look.
+        known = {item.key for item in builtin.variants}
+        self.settings["variant"] = variant if variant in known else builtin.default_variant
         anchor = self.settings.get("anchor")
         if anchor is not None and (not isinstance(anchor, str) or not re.fullmatch(r"[a-z][a-z0-9_-]{0,63}", anchor)):
             raise ValueError("anchor must be a lowercase name of at most 64 letters, digits, underscores or hyphens")
@@ -163,7 +145,7 @@ class SlotSection(SectionBase):
         # Resolve it at validation time, not while the schema package is loading.
         from app.cms.slot_layouts.values import check_values
 
-        self.content.values = check_values(values, compiled.slots, builtin.field_label if builtin is not None else None)
+        self.content.values = check_values(values, compiled.slots, builtin.field_label)
         if self.layout == "slot_section.contact_visit":
             # Contact destinations have a meaning beyond the shared safe-link kind.
             for field, pattern in (

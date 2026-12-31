@@ -9,14 +9,14 @@ import AskOrionCard from './AskOrionCard.astro';
 import { sectionDraws } from '../../../../site/draws';
 import { slotSectionWithLayouts, type SlotLayoutChoice } from '../core/slotSection';
 
-type Props = { pictureFirst?: boolean; content: unknown; registry: PageSectionRegistry; template: string; canEditLayouts?: boolean; collections?: string[]; slotLayouts?: SlotLayoutChoice[]; pageTitle?: string; pagePath?: string; sitePages?: { path: string; title: string }[] };
-const { content, registry: baseRegistry, template, canEditLayouts = false, collections = [], slotLayouts = [], pageTitle = '', pagePath = '', sitePages = [] } = Astro.props as Props;
+type Props = { pictureFirst?: boolean; content: unknown; registry: PageSectionRegistry; template: string; askOrion?: boolean; collections?: string[]; slotLayouts?: SlotLayoutChoice[]; pageTitle?: string; pagePath?: string; sitePages?: { path: string; title: string }[] };
+const { content, registry: baseRegistry, template, askOrion = false, collections = [], slotLayouts = [], pageTitle = '', pagePath = '', sitePages = [] } = Astro.props as Props;
 // Layout source and slot metadata describe existing cards, not editable HTML.
 const registry: PageSectionRegistry = {
 	...Object.fromEntries(Object.entries(baseRegistry).filter(([type, entry]) => sectionDraws(template, type, entry.defaultLayout))),
-	slot_section: slotSectionWithLayouts(slotLayouts, false),
+	slot_section: slotSectionWithLayouts(slotLayouts),
 };
-const libraryRegistry = canEditLayouts || slotLayouts.length > 0
+const libraryRegistry = slotLayouts.length > 0
 	? registry
 	: Object.fromEntries(Object.entries(registry).filter(([type]) => type !== 'slot_section')) as PageSectionRegistry;
 const slotLayoutsForClient = Object.fromEntries(slotLayouts.map((layout) => [layout.key, {
@@ -26,7 +26,7 @@ const slotLayoutsForClient = Object.fromEntries(slotLayouts.map((layout) => [lay
 	use_when: layout.use_when, labels: layout.labels, item_names: layout.item_names, scene: layout.scene,
 }]));
 const normalized = normalizePageSectionsContent(content);
-const showOrion = canEditLayouts && 'slot_section' in baseRegistry;
+const showOrion = askOrion && 'slot_section' in baseRegistry;
 const registryForClient = Object.fromEntries(Object.values(registry).map((definition) => [definition.type, {
 	type: definition.type,
 	label: definition.label,

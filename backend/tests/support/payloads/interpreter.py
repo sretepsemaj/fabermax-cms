@@ -15,9 +15,9 @@ def slot_section(section_id: str, template: str, variant: str, values: dict[str,
 
 
 def page_sections() -> list[dict[str, Any]]:
-    """Three sections, as a home page might have: a hero, a story and a call to action."""
+    """Three sections, as a content page might have: an introduction, a story and a call to action."""
     return [
-        slot_section("sec_hero", "hero", "beside", {"title": "Joyce Robins", "intro": "Jewelry from tagua seeds."}),
+        slot_section("sec_intro", "text", "left", {"title": "Joyce Robins", "body": "Jewelry from tagua seeds."}),
         slot_section("sec_story", "feature_split", "photo_left", {"title": "Why tagua", "story": "Tagua grows wild."}),
         slot_section("sec_cta", "call_to_action", "soft", {"title": "Get in touch"}),
     ]

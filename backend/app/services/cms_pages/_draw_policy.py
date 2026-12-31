@@ -86,10 +86,7 @@ def _opaque(section: dict):
     content = section.get("content") or {}
     if section.get("type") == "slot_section" and isinstance(content, dict):
         transport = DRAWS["transport"]["slotContent"]
-        content = {k: v for k, v in content.items() if k not in transport or (
-            section.get("layout") in DRAWS["transport"]["opaqueSourceLayouts"]
-            and k in DRAWS["transport"]["opaqueSourceFields"]
-        )}
+        content = {k: v for k, v in content.items() if k not in transport}
     raw_settings = section.get("settings") or {}
     settings = {k: v for k, v in raw_settings.items() if k not in DRAWS["transport"]["opaqueIgnoredSettings"]} if isinstance(raw_settings, dict) else raw_settings
     return {"content": content, "settings": settings}

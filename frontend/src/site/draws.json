@@ -24,12 +24,10 @@
     "section": ["id", "type", "layout", "settings"],
     "slotContent": ["source", "css", "tree", "slots", "scoped_css"],
     "opaqueIgnoredSettings": ["variant"],
-    "opaqueSourceLayouts": ["slot_section.custom"],
-    "opaqueSourceFields": ["source", "css"],
     "image": {"source": true, "path": true, "thumb_path": true, "alt": true},
     "link": {"label": true, "href": true, "target_type": true, "page_id": true},
     "defaults": {"shape": "natural", "source": "path", "target_type": "external_url", "page_id": null},
-    "explanation": "Identity, settings, schema, compiler source/tree/slots/CSS and image/link addressing are transport, not editable drawing choices. Existing schema/security/layout ownership checks still apply. Natural shape and empty link defaults are accepted but not offered; compiler metadata and injected variant defaults are not content violations. Unsupported custom layouts additionally retain source/CSS in their opaque identity because those are user-authored, not built-in compiler output."
+    "explanation": "Identity, settings, schema, compiler source/tree/slots/CSS and image/link addressing are transport, not editable drawing choices. Existing schema/security/layout ownership checks still apply. Natural shape and empty link defaults are accepted but not offered; compiler metadata and injected variant defaults are not content violations."
   },
   "write": {
     "defaultSections": {"schema": "page.sections.v1", "sections": []},

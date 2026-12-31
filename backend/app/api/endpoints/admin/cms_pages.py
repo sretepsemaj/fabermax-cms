@@ -110,7 +110,7 @@ def post_page(
     context: SiteContext = Depends(bind_admin_site),
     db: Session = Depends(get_db),
 ) -> ApiResponse[PageData[dict[str, Any]]]:
-    page = create_admin_page_db(db, payload, may_edit_layouts=context.role == "operator")
+    page = create_admin_page_db(db, payload)
 
     return ApiResponse(
         ok=True,
@@ -136,7 +136,7 @@ def patch_page(
     if page is None:
         raise page_not_found("update")
 
-    updated_page = update_admin_page_db(db, page, payload, may_edit_layouts=context.role == "operator")
+    updated_page = update_admin_page_db(db, page, payload)
 
     return ApiResponse(
         ok=True,
@@ -163,7 +163,7 @@ def post_page_preview(
     if page is None:
         raise page_not_found("preview")
 
-    previewed = preview_admin_page(page, payload.content, may_edit_layouts=context.role == "operator")
+    previewed = preview_admin_page(page, payload.content)
 
     return ApiResponse(
         ok=True,

@@ -29,12 +29,8 @@ def test_slot_layouts_lists_the_built_in_layouts_with_their_slots(admin_client: 
     items = assert_api_success(admin_client.get(URL), resource="admin.slot_layouts", action="list")["data"]["items"]
 
     assert [item["key"] for item in items] == [
-        "slot_section.hero", "slot_section.piece_banner", "slot_section.feature_split", "slot_section.scroll_story", "slot_section.text", "slot_section.card_row",
-        "slot_section.collection_showcase", "slot_section.moving_gallery", "slot_section.scroll_collection", "slot_section.gallery_strip", "slot_section.quote",
-        "slot_section.testimonials", "slot_section.faq", "slot_section.link_list", "slot_section.call_to_action",
-        "slot_section.contact_visit",
-        "slot_section.collections", "slot_section.featured_piece", "slot_section.process", "slot_section.commissions",
-        "slot_section.service_overview", "slot_section.process_overview", "slot_section.enquiry_intro",
+        "slot_section.feature_split", "slot_section.text", "slot_section.scroll_collection", "slot_section.gallery_strip",
+        "slot_section.faq", "slot_section.link_list", "slot_section.call_to_action", "slot_section.contact_visit",
         "slot_section.picture_scenes", "slot_section.doorways",
     ]
     assert all(item["slots"] and item["source"] and item["label"] for item in items)

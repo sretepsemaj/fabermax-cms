@@ -156,48 +156,37 @@ def test_create_media_page_drops_empty_links(admin_client: TestClient) -> None:
     assert page["content"]["links"] == [action("Series", "/series")]
 
 
-# Slot sections: a layout with slots, compiled and checked on save.
-
-SLOT_LAYOUT = '<section class="feature"><h2 class="fm-heading-2" data-slot="title" data-kind="text"></h2></section>'
+# Slot sections: a built-in layout with slots, compiled and checked on save.
 
 
-def _slot_section(**content: Any) -> dict[str, Any]:
-    return section("slot_section", "slot_section.custom", {"source": SLOT_LAYOUT, **content}, id_="sec_feature")
+def _slot_section(layout: str = "slot_section.text", **content: Any) -> dict[str, Any]:
+    return section("slot_section", layout, content, id_="sec_feature")
 
 
+@pytest.mark.parametrize("layout", ["slot_section.custom", "slot_section.hero", "slot_section.quote"])
 @pytest.mark.parametrize("template", ["home", "content", "contact"])
-def test_custom_slots_compile_for_legacy_pages_but_cannot_be_new_sections(operator_client: TestClient, template: str) -> None:
+def test_a_layout_picture_first_does_not_draw_cannot_be_saved(operator_client: TestClient, template: str, layout: str) -> None:
+    # DES-ONE-7: not a hand-written layout, nor one the library no longer holds, even by an operator.
     path = "/" if template == "home" else "/page"
-    payload = {**page_payload(path, template=template), "content": sections_content(_slot_section(values={"title": "Hello"}))}
+    sent = section("slot_section", layout, {"source": '<section><h2 data-slot="title" data-kind="text"></h2></section>', "values": {"title": "Hello"}}, id_="sec_feature")
+    res = operator_client.post(URL, json={**page_payload(path, template=template), "content": sections_content(sent)})
 
-    assert operator_client.post(URL, json=payload).json()['error']['code'] == 'ADMIN_PAGE_UNDRAWN_CONTENT'
-    page = prepare_create_fields(CmsPageCreate.model_validate(payload))
-    stored = page["content"]["sections"][0]["content"]
-    assert stored["values"] == {"title": "Hello"}
-    assert stored["slots"] == [{"name": "title", "kind": "text"}]
-    assert stored["tree"][0]["tag"] == "section"
+    _assert_content_invalid(res, ["body", "content", "sections", 0])
 
 
 def test_a_slot_sections_tree_and_css_are_worked_out_by_the_server(operator_client: TestClient) -> None:
-    sent = _slot_section(css=".feature { gap: var(--site-space-3) }", tree=[{"tag": "script", "children": []}], scoped_css="body { display: none }")
+    sent = _slot_section(css=".feature { gap: 9rem }", tree=[{"tag": "script", "children": []}], scoped_css="body { display: none }")
 
     page = prepare_create_fields(CmsPageCreate.model_validate({**page_payload("/page"), "content": sections_content(sent)}))
 
     stored = page["content"]["sections"][0]["content"]
     assert stored["tree"][0]["tag"] == "section"
-    assert stored["scoped_css"] == '[data-slot-section="sec_feature"] .feature { gap: var(--site-space-3) }'
-
-
-def test_a_slot_section_with_an_unsafe_layout_is_refused(operator_client: TestClient) -> None:
-    res = _post_content(operator_client, "content", sections_content(_slot_section(source='<div onclick="x()"></div>')))
-
-    _assert_content_invalid(res, ["body", "content", "sections", 0])
-    assert "onclick" in res.json()["error"]["message"]
+    assert stored["scoped_css"].startswith('[data-slot-section="sec_feature"]')
+    assert "9rem" not in stored["scoped_css"] and "display: none" not in stored["scoped_css"]
 
 
 def test_a_slot_section_with_a_script_link_is_refused(operator_client: TestClient) -> None:
-    layout = '<a class="fm-button" data-slot="go" data-kind="link"></a>'
-    bad = section("slot_section", "slot_section.custom", {"source": layout, "values": {"go": action("Go", "javascript:alert(1)")}}, id_="sec_a")
+    bad = _slot_section("slot_section.call_to_action", values={"title": "Go", "action": action("Go", "javascript:alert(1)")})
 
     res = _post_content(operator_client, "content", sections_content(bad))
 
@@ -212,9 +201,3 @@ def test_a_refused_section_is_named_by_its_number_and_template(operator_client: 
 
     message = res.json()["error"]["message"]
     assert message == "The page was not saved. Section 1 (Call to action): Button: the link needs an address: a page of the site, a website, an email or a phone"
-
-
-def test_only_an_operator_may_add_a_slot_section(admin_client: TestClient) -> None:
-    res = _post_content(admin_client, "content", sections_content(_slot_section(values={"title": "Hello"})))
-
-    assert_api_error(res, resource=RESOURCE, action="create", code="ADMIN_PAGE_LAYOUT_OPERATOR_ONLY", status_code=403)

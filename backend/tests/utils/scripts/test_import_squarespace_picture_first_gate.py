@@ -97,7 +97,7 @@ def test_all_bad_pages_and_lost_paragraphs_refuse_before_apply_fresh_replace_and
         about.content["sections"][0]["content"]["values"]["unrendered_paragraph"] = lost
         contact = next(p for p in spec.pages if p.path == "/contact")
         contact.content["sections"].append({"id": "undrawable-part", "type": "slot_section",
-                                            "layout": "slot_section.hero", "content": {"values": {"title": "Unsupported"}}})
+                                            "layout": "slot_section.gallery_strip", "content": {"values": {"photos": []}}})
         return spec
 
     monkeypatch.setattr(cli, "build_picture_first_spec", broken)

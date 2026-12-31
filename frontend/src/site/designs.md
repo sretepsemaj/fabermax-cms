@@ -44,7 +44,7 @@ every site (DES-ONE-1); ordinary visitor recovery is governed by DES-ALL-1.
 | [Header, footer and menu](#header-footer-and-menu) | DES-HDR-2, DES-HDR-3, DES-FTR-1, DES-FTR-2, DES-FTR-3, DES-MNU-1, DES-MNU-2, DES-HOM-3, DES-KEEP-1 | 8 Current, 1 Superseded |
 | [The admin](#the-admin) | DES-ADM-1, DES-ADM-2, DES-ADM-3, DES-ADM-4 | 4 Current |
 | [Story card](#story-card) | DES-CRD-1, DES-CRD-2, DES-CRD-3, DES-CRD-4, DES-CRD-5 | 5 Current |
-| [Picture First only](#picture-first-only) | DES-ONE-1, DES-ONE-2, DES-ONE-3, DES-ONE-4, DES-ONE-5, DES-ONE-6, DES-ONE-7 | 4 Current, 3 Planned |
+| [Picture First only](#picture-first-only) | DES-ONE-1, DES-ONE-2, DES-ONE-3, DES-ONE-4, DES-ONE-5, DES-ONE-6, DES-ONE-7 | 5 Current, 2 Planned |
 | [Where things live](#where-things-live) | DES-ORG-1, DES-ORG-2, DES-ORG-3, DES-ORG-4, DES-ORG-5, DES-ORG-6 | 6 Current |
 | [The FaberMax app's look](#the-fabermax-apps-look) | DES-APP-1, DES-APP-2, DES-APP-3 | 3 Current |
 
@@ -1324,8 +1324,9 @@ Status: Current · Implemented by: `frontend/src/site/draws.ts` (unchanged secti
 The previous visitor drawing and export implementation MUST be removed, including its styles,
 motion, components, demo banners and tests. Picture First in `frontend/src/site/` is the only
 visitor drawing; transport and export adapters stay outside the portable package. Publishing MUST
-NOT depend on removed code or text. Each section layout's definition MUST be kept, because it names
-the section's slots (photo, title, text, button), which the admin and Picture First use. After the
+NOT depend on removed code or text. Each drawn section layout's definition MUST be kept (DES-ONE-7),
+because it names the section's slots (photo, title, text, button), which the admin and Picture First
+use. After the
 removal, every page of Mary's site MUST draw and export byte for byte as before.
 
 *Why:* the operator could not tell which code was Classic and which was Picture First; with
@@ -1378,7 +1379,7 @@ files (`apply_site_content.py`) MUST keep working unchanged.
 *Why:* these builders made Classic pages; DES-ONE-1 promised a starter or demo site would be Picture
 First from the start, and they never were. Wendy, the last folder import, is now copied instead.
 
-Status: Planned
+Status: Planned · Partial evidence: every builder named was removed in #183, and the Squarespace import, copying (IMP-CPY-1) and content files still pass their tests; the docs map has no TypeScript implementer to record for a backend-only removal.
 
 ### DES-ONE-7
 
@@ -1391,7 +1392,7 @@ definition for its slot names. The "classic" look mood is a style word and stays
 *Why:* a layout the admin or Orion can choose but Picture First cannot draw is the same broken
 promise as DES-ONE-2; most of the library was written for Classic.
 
-Status: Planned
+Status: Current · Implemented by: frontend/src/admin/pages/sections/core/slotSection.ts (slotSectionWithLayouts, built-in layouts only); `frontend/src/site/draws.ts` (the drawn layouts the library matches); backend/app/cms/slot_layouts/builtin.py (BUILTIN_LAYOUTS, the ten drawn layouts); backend/app/schemas/page_content/slot_section.py (SlotLayoutKey, no custom layout); backend/app/cms/scenes.py; backend/app/cms/picture_first_draws.json and frontend/src/site/draws.json (no opaque custom layouts); backend/app/services/cms_pages/_draw_policy.py; frontend/src/admin/pages/sections/admin/PageSectionsEditor.astro · Spans: `backend/app/cms`, `backend/app/schemas`, `backend/app/services/cms_pages`, `frontend/src/admin/pages`, `orion/workflows` · Verified by: backend/tests/schemas/page_content/test_slot_section_keys.py (library = saved keys = draws.json layouts); backend/tests/schemas/page_content/test_slot_section.py (custom and removed layouts refused); backend/tests/api/endpoints/admin/cms_pages/test_create_content.py and test_update_content.py (refused on create and update, even for an operator, page unchanged); backend/tests/api/endpoints/admin/test_slot_layouts.py (the editor's list); `frontend/tests/site/mary-fingerprint.test.mjs` (Mary unchanged).
 
 ## Where things live
 

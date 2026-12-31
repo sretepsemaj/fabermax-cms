@@ -6,6 +6,10 @@ status: current
 
 # Templates Plan: Sections, Pages and Sites by Business Type
 
+> Since DES-ONE-7 (2026-12-31) the section library holds only the ten layouts Picture First
+> draws; templates named below that are not among them were removed. This note is kept for its
+> reasoning; `frontend/src/site/designs.md` is the current contract.
+
 Status: drafted 2026-10-29. T1 done (looks, tags, hints and sample text
 on the three built-in layouts). T2 done (eleven templates, three looks
 each, and the templates page). T3 done (the maker studio type, four maker

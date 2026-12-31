@@ -51,7 +51,7 @@ or an area to go to its rules below.
 |                             | [Header, footer and menu](#header-footer-and-menu)            | 8 | 8 | 0  | 0 |
 |                             | [The admin](#the-admin)                                       | 4 | 4 | 0  | 0 |
 |                             | [Story card](#story-card)                                     | 5 | 5 | 0  | 0 |
-|                             | [Picture First only](#picture-first-only)                     | 7 | 4 | 3  | 0 |
+|                             | [Picture First only](#picture-first-only)                     | 7 | 5 | 2  | 0 |
 |                             | [Where things live](#where-things-live)                       | 6 | 6 | 0  | 0 |
 |                             | [The FaberMax app's look](#the-fabermax-apps-look)            | 3 | 3 | 0  | 0 |
 
@@ -783,11 +783,11 @@ Written in [designs.md, Picture First only](frontend/src/site/designs.md#picture
 |---|---|---|---|---|
 | <a id="des-one-1"></a>[DES-ONE-1](frontend/src/site/designs.md#des-one-1) | `fd5a0b59ccae` | Current | Every site is drawn by Picture First. | — |
 | <a id="des-one-2"></a>[DES-ONE-2](frontend/src/site/designs.md#des-one-2) | `11b42a3b24e2` | Current | The admin offers only what Picture First draws. | — |
-| <a id="des-one-3"></a>[DES-ONE-3](frontend/src/site/designs.md#des-one-3) | `973fcc949608` | Current | Only the Picture First visitor implementation remains. | — |
+| <a id="des-one-3"></a>[DES-ONE-3](frontend/src/site/designs.md#des-one-3) | `f49c7fd24fb8` | Current | Only the Picture First visitor implementation remains. | — |
 | <a id="des-one-4"></a>[DES-ONE-4](frontend/src/site/designs.md#des-one-4) | `67f310b1ff81` | Current | The rules describe only Picture First. | — |
 | <a id="des-one-5"></a>[DES-ONE-5](frontend/src/site/designs.md#des-one-5) | `3e2da1e388a2` | Planned | The backend saves only what Picture First draws. | — |
-| <a id="des-one-6"></a>[DES-ONE-6](frontend/src/site/designs.md#des-one-6) | `4209231a5858` | Planned | Only the Picture First builders remain. | — |
-| <a id="des-one-7"></a>[DES-ONE-7](frontend/src/site/designs.md#des-one-7) | `0d4a4d7e0c13` | Planned | The section library holds only layouts Picture First draws. | — |
+| <a id="des-one-6"></a>[DES-ONE-6](frontend/src/site/designs.md#des-one-6) | `6bd64180c83e` | Planned | Only the Picture First builders remain. | — |
+| <a id="des-one-7"></a>[DES-ONE-7](frontend/src/site/designs.md#des-one-7) | `8d11c0aea91e` | Current | The section library holds only layouts Picture First draws. | — |
 
 History, newest first:
 

@@ -7,7 +7,7 @@ import type { loadPageEditor } from './loadPageEditor';
 type Props = Exclude<Awaited<ReturnType<typeof loadPageEditor>>, Response>;
 const {
 	t, tf, editorTitle, viewHref, page, templateMeta, localizedTemplateLabel, selectedContent,
-	normalizedPath, reservedPathReason, images, collectionOptions, menuParents, canEditLayouts,
+	normalizedPath, reservedPathReason, images, collectionOptions, menuParents, askOrion,
 	slotLayouts, pages, siteProfile, statusMessage, errorMessage,
 } = Astro.props;
 ---
@@ -33,7 +33,7 @@ const {
 			images={images}
 			collectionOptions={collectionOptions}
 			menuParents={menuParents}
-			canEditLayouts={canEditLayouts}
+			askOrion={askOrion}
 			slotLayouts={slotLayouts}
 			sitePages={pages.map((item) => ({ path: item.path, title: item.title }))}
 			siteProfile={siteProfile ?? undefined}

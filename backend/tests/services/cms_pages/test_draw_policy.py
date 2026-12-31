@@ -56,8 +56,8 @@ def test_exact_parity_and_policy_consumption():
 BAD = [
     ("home", slot("feature_split", {"title": "Old", "story": "Words", "photo": PHOTO}), "layout"),
     ("home", slot("scroll_collection", {"pieces": {"collection": "work"}}), "layout"),
-    ("content", slot("hero", {"title": "Opening"}), "layout"),
-    ("contact", slot("hero", {"title": "Opening"}), "layout"),
+    ("content", slot("gallery_strip", {"photos": []}), "layout"),
+    ("contact", slot("scroll_collection", {"pieces": {"collection": "work"}}), "layout"),
     ("content", slot("text", {"body": "Words", "unknown_before_compile": "Cannot be dropped"}), "unknown_before_compile"),
     ("content", slot("text", {"body": "Words", "eyebrow": "Ignored"}), "eyebrow"),
     ("content", slot("faq", {"title": "Ignored", "questions": []}), "title"),
