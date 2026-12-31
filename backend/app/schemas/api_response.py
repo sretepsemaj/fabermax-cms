@@ -21,6 +21,7 @@ ApiResource = Literal[
     "public.site_profile",
     "public.header_nav",
     "public.footer",
+    "public.app_look",
     "admin.pages",
     "admin.media",
     "admin.site_config",

@@ -20,6 +20,33 @@ export const pages = [
   { id: 3, path: '/not-live', title: 'Private saved page', template: 'content', published: false, content },
 ];
 export const footer = { enabled: true, show_site_name: true, content: { copyright: { mode: 'custom', text: 'Studio copyright' } } };
+// FaberMax's own site (the default site) as GET /public/v1/app-look gives it on every
+// address. Its page colour differs from the fixed default so the tests can tell them apart.
+export const faberMaxLook = {
+  site_config: {
+    id: 1, identity: { site_name: 'FaberMax', look: 'own' }, seo_defaults: {},
+    theme: { fonts: { primary: 'system-sans' }, colors: { page: { bg: '#f7f6f0' }, button: { bg: '#1e40af' },
+      palette: { background: '#f7f6f0', text: '#16181d', accent: '#1e40af' } } },
+  },
+  header_nav: { layout_preset: 'logo-site-inline-split', extra_link_label: 'Log in', extra_link_href: '/login' },
+  footer: { ...footer, show_custom_links: true, content: { ...footer.content, custom_links: [{ id: 'login', label: 'Log in', href: '/login', target: 'self' }] } },
+  pages: [
+    { id: 91, path: '/', title: 'Home', nav_label: 'Home', template: 'home', published: true, show_in_nav: true, nav_order: 1, content },
+    { id: 92, path: '/pricing', title: 'Pricing', nav_label: 'Pricing', template: 'content', published: true, show_in_nav: true, nav_order: 2, content },
+  ],
+};
+// How the app-look read answers: ok, missing (404), slow (past the frame's timeout),
+// undrawable (a menu address the site drawing refuses) or logo.
+export const appLook = { mode: 'ok' };
+function appLookAnswer(signal) {
+  const look = structuredClone(faberMaxLook);
+  if (appLook.mode === 'missing') return problem(404);
+  if (appLook.mode === 'slow') return new Promise((_, reject) => signal?.addEventListener('abort', () => reject(signal.reason)));
+  if (appLook.mode === 'undrawable') look.pages.push({ ...look.pages[1], id: 93, path: '/bad path', title: 'Bad' });
+  if (appLook.mode === 'logo') look.site_config.identity.logo_path = '/media/sites/fabermax/logo.png';
+  return Response.json(look);
+}
+
 const templates = ['content','home'].map(value => ({ value, label: value, content_schema: {} }));
 const problem = status => Response.json({ ok: false, error: { message: 'Fixture refused' } }, { status });
 
@@ -45,6 +72,7 @@ export function backend(calls) {
     if (r.method !== 'GET') throw Error('Not a read: '+path);
     const items = admin ? pages : pages.filter(p => p.published);
     const json = data => Response.json(data);
+    if (path === 'app-look') return appLookAnswer(init?.signal ?? r.signal);
     if (path === 'site-config') return json(siteFor(variant));
     if (path === 'footer') return json(footer);
     if (path === 'header-nav') return json({ sticky: variant !== 'a' });

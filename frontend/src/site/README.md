@@ -17,6 +17,7 @@ Picture First takes CMS records and draws complete HTML without fetching pages o
 | [designs.md](designs.md) | Current | DES | Rules for the visitor drawing, the admin controls that affect it, and frontend organization. |
 | [read/](read/README.md) | Current | DES | Convert CMS records to drawing types for the router and renderers. |
 | [public-head.ts](public-head.ts) | Current | — | Choose search and share metadata, including picture details and the caller’s canonical address. |
+| [app-frame.ts](app-frame.ts) | Current | DES-APP-1 | Draw the FaberMax site's header, footer and look around an app screen such as login. |
 | [admin-bar.ts](admin-bar.ts) | Current | DES-ADM-2..3, DES-SWT-3 | Build the member-only HTML and styles inserted by the visitor adapter. |
 | [failure.ts](failure.ts) | Current | DES-ALL-2, DES-ALL-4 | Translate drawing errors into guidance for owners. |
 | [draws.json](draws.json) | Current | — | Shared table of supported content, editable fields and rendering exceptions. |

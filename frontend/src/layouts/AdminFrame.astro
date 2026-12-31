@@ -1,22 +1,33 @@
 ---
 // A minimal frame for authentication and private previews. No site layout
-// requests, public components, client-side motion modules or assistant tools.
+// requests beyond the FaberMax look, no client-side motion modules or assistant tools.
+// Login and signup pass `siteFrame` (the paths that count as current) to be drawn
+// inside the FaberMax site's own header and footer; Preview keeps the admin mark.
 import '../styles/global.css';
-import { DEFAULT_SITE_THEME, siteThemeStyleVars } from '../admin/site-settings/core/theme';
+import { siteThemeStyleVars } from '../admin/site-settings/core/theme';
+import { selectedWebFontStylesheets } from '../admin/site-settings/core/theme/webFonts';
 import AdminMark from './admin/Mark.astro';
-interface Props { title: string; mark?: string }
-const { title, mark } = Astro.props;
+import { appAdminLook, appSiteFrame, loadAppLook } from '../admin/home/appLook';
+interface Props { title: string; mark?: string; siteFrame?: readonly string[] }
+const { title, mark, siteFrame } = Astro.props;
+// @clause DES-APP-1, DES-APP-2, DES-APP-3 — FaberMax's look, or the fixed theme and plain bar.
+const look = await loadAppLook(Astro);
+const { theme, logo } = appAdminLook(look);
+const frame = siteFrame ? appSiteFrame(look, siteFrame) : null;
 ---
 <!doctype html>
-<html lang="en" style={siteThemeStyleVars(DEFAULT_SITE_THEME)}>
+<html lang="en" style={siteThemeStyleVars(theme)}>
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="robots" content="noindex" />
+		{selectedWebFontStylesheets(theme.fonts).map((href) => <link rel="stylesheet" href={href} />)}
 		<title>{title}</title>
+		{frame ? <Fragment set:html={frame.head} /> : null}
 	</head>
-	<body data-site-surface="admin" data-site-motion={DEFAULT_SITE_THEME.scale.motion} data-site-pictures={DEFAULT_SITE_THEME.scale.pictures}>
-		<AdminMark label={mark} />
+	<body class={frame?.bodyClass} data-site-surface="admin" data-app-frame={frame ? 'site' : 'plain'} data-site-motion={theme.scale.motion} data-site-pictures={theme.scale.pictures}>
+		{frame ? <Fragment set:html={frame.before} /> : <AdminMark label={mark} logo={logo} />}
 		<main id="main-content" tabindex="-1"><slot /></main>
+		{frame ? <Fragment set:html={frame.after} /> : null}
 	</body>
 </html>

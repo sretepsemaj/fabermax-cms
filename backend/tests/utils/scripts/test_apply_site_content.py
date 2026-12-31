@@ -120,14 +120,15 @@ def test_the_fabermax_content_file_applies_as_a_words_only_site(sites: TwoSiteOw
     actions = [s["content"]["values"]["action"]["href"] for s in sections if s["layout"] == "slot_section.call_to_action"]
     assert file["invite_href"] in actions and "$invite" not in json.dumps(list(contents.values()))
 
-    # DES-HDR-3: its own look, in the login's colours, with Log in in the header and the footer.
+    # DES-HDR-3: its own look, in the login's colours, with Log in in the header (and so the footer).
     with use_site(sites.landing.site.id):
         config, header, footer = get_site_config(db), get_header_nav(db), get_footer(db)
     assert config.identity.look == "own"
     palette = config.theme.colors.palette if config.theme.colors else None
     assert palette is not None and (palette.background, palette.accent) == ("#fafaf7", "#1e40af")
     assert (header.extra_link_label, header.extra_link_href) == ("Log in", "/login")
-    assert footer.show_custom_links and [(link.label, link.href) for link in footer.content.custom_links] == [("Log in", "/login")]
+    # The footer lists the header's extra link with its pages, so no separate footer link.
+    assert not footer.show_custom_links and footer.content.custom_links == []
 
 
 def test_header_and_footer_choices_go_on_top_of_the_saved_ones(sites: TwoSiteOwners, db: Session, tmp_path: Path) -> None:

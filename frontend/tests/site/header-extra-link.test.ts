@@ -33,7 +33,7 @@ test('DES-HDR-3: FaberMax shows Log in after its pages in the header and footer 
     const one = [...content.pages.map((p: any) => p.nav_label), 'Log in'];
     assert.ok(order.length > 0 && order.length % one.length === 0, `${page.path} header: ${order}`);
     for (let i = 0; i < order.length; i += one.length) assert.deepEqual(order.slice(i, i + one.length), one, `${page.path} header order`);
-    assert.match(foot, /href="\/login"[^>]*>Log in<\/a>/, `${page.path} footer`);
+    assert.equal(foot.match(/>Log in<\/a>/g)?.length, 1, `${page.path} footer lists Log in once`);
   }
 });
 

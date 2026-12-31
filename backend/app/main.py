@@ -10,7 +10,7 @@ from app.api.endpoints.internal import tls as internal_tls
 from app.api.exception_handlers import register_exception_handlers
 from app.api.routers.admin import api_router_admin
 from app.api.routers.orion import api_router_orion
-from app.api.routers.public import api_router_public
+from app.api.routers.public import api_router_public, api_router_public_app
 from app.api.static_media import SiteMediaFiles
 from app.core.config import MEDIA_DIR, MEDIA_URL_PREFIX
 from app.db import SessionLocal, init_db
@@ -81,6 +81,7 @@ app.add_middleware(
 )
 
 app.include_router(api_router_public, prefix="/api")
+app.include_router(api_router_public_app, prefix="/api")
 app.include_router(api_router_admin, prefix="/api")
 app.include_router(api_router_orion, prefix="/api")
 app.include_router(internal_tls.router, prefix="/internal")

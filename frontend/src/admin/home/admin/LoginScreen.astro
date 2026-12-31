@@ -16,7 +16,7 @@ const { t } = await loadAdminContext(Astro, [
 const { statusMessage, errorMessage } = resolveAdminNotice(Astro.url.searchParams, t);
 ---
 
-<Layout mark={t('admin.index.actions.brand', 'FaberMax')} title={t('admin.auth.page_title', 'Admin Auth')}>
+<Layout mark={t('admin.index.actions.brand', 'FaberMax')} title={t('admin.auth.page_title', 'Admin Auth')} siteFrame={['/login', '/admin/auth']}>
 	<AdminPageShell width="form">
 		<AdminPageHeader
 			preLogin

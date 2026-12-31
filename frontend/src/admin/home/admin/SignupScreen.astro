@@ -18,7 +18,7 @@ const inviteEmail = String(Astro.url.searchParams.get('email') || '').trim();
 const inviteToken = String(Astro.url.searchParams.get('invite_token') || '').trim();
 ---
 
-<Layout mark={t('admin.index.actions.brand', 'FaberMax')} title={t('admin.auth.signup_page_title', 'Admin Signup')}>
+<Layout mark={t('admin.index.actions.brand', 'FaberMax')} title={t('admin.auth.signup_page_title', 'Admin Signup')} siteFrame={['/signup', '/admin/signup']}>
 	<AdminPageShell width="form">
 		<AdminPageHeader
 			preLogin

@@ -47,7 +47,8 @@ test('Site Profile pages, save boundary and unchanged non-admin documents', { ti
       }
       for (const name of ['auth', 'signup']) {
         const html = await (await render('/admin/'+name)).text();
-        assert.match(html,/data-site-surface="admin"/); assert.match(html,/href="\/admin"[^>]*>FaberMax</);
+        // DES-APP-1: pre-login screens wear the FaberMax site's header, whose name is the mark.
+        assert.match(html,/data-site-surface="admin"/); assert.match(html,/data-site-brand-name href="\/">FaberMax</);
         assert.match(html,/name="password"/);
       }
       for (const [path, init] of [['/admin/preview?id=3', {}], ['/admin/preview', { method: 'POST', body: new URLSearchParams({ id:'3', content_json: JSON.stringify(pages[2].content) }) }]]) {

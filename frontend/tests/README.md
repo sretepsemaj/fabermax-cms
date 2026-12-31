@@ -40,7 +40,7 @@ For a deliberate drawing change only: run `npm run mary:fingerprint` from `front
 |---|---|
 | [admin/pages/public/](admin/pages/public/) | Visitor routing, copy recovery, missing pages, SEO, links and member-only controls. |
 | [admin/publish/](admin/publish/) | Required routes, drawing issues and browsing a staged static export. |
-| [admin/pages/admin/](admin/pages/admin/) | Fixed admin frame, Preview, page lists, drawing notices, SEO review and edits to sections, doors and story cards. Adjacent `.astro.txt` fixtures mount editor components. |
+| [admin/pages/admin/](admin/pages/admin/) | Admin frame in the FaberMax look with its fallback, login and signup in the FaberMax site's header and footer, Preview, page lists, drawing notices, SEO review and edits to sections, doors and story cards. Adjacent `.astro.txt` fixtures mount editor components. |
 | [legacy-sections.test.mjs](admin/pages/admin/legacy-sections.test.mjs) | Submit and reopen stored read-only sections beside editable fields (DES-ORG-4, DES-ONE-2). `legacy-pages.json` supplies separate typed pages to this test and the backend PATCH regression. |
 | [admin/pages/templates/media/](admin/pages/templates/media/) | Interpretation of stored media layouts. |
 | [admin/site-settings/](admin/site-settings/) | Settings normalization, editable fields, save payloads and site look controls. |

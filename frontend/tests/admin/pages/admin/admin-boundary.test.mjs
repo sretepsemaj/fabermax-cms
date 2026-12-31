@@ -7,11 +7,11 @@ import * as pw from 'playwright';
 const chromium = pw.chromium ?? pw.default?.chromium;
 import { bounded } from '../../../site/screens/screen-helper.ts';
 import { buildApp, front } from '../../../support/admin-boundary-app.mjs';
-import { backend, cookie, siteFor, pages, footer, viewLabel } from '../../../support/admin-boundary-backend.mjs';
+import { backend, cookie, siteFor, pages, footer, viewLabel, appLook } from '../../../support/admin-boundary-backend.mjs';
 import { previewDocument } from '../../../support/preview-document.mjs';
 import { pictureFirstDocuments } from '../../../support/admin-boundary-documents.mjs';
 
-// @clause DES-ADM-1, DES-ADM-2
+// @clause DES-ADM-1, DES-ADM-2, DES-APP-1, DES-APP-2, DES-APP-3
 const screens = [
   ['/admin', 'auth/logout'], ['/admin/pages', 'pages/add'], ['/admin/pages/1', 'pages/update', '/'],
   ['/admin/pages/2', 'pages/update', pages[1].path], ['/admin/pages/3', 'pages/update', '/admin/preview?id=3'],
@@ -88,7 +88,8 @@ test('authenticated screens, Preview and complete visitor documents', { timeout:
             await page.locator('[data-site-config-display-initialized="true"]').waitFor({ state: 'attached' });
           }
           const current = await page.locator('html').getAttribute('style');
-          assert.match(current, /--site-color-bg:\s*#fafaf7/);
+          // DES-APP-2: FaberMax's own site's colours on every site's admin, not the edited site's.
+          assert.match(current, /--site-color-bg:\s*#f7f6f0/);
           vars ??= current;
           assert.equal(current, vars);
           assert.equal(await page.locator('link[href*="fonts."], .fm-footer, .header-nav-root').count(), 0);
@@ -135,7 +136,76 @@ test('authenticated screens, Preview and complete visitor documents', { timeout:
         assert.match(html, /data-site-surface="admin"/); assert.doesNotMatch(html, /class="header-nav-root|fonts.googleapis.com|id="orion-assistant"/);
         assert.ok(!html.includes(viewLabel));
       }
+      assert.ok(calls.some(c => c.path === 'app-look' && !c.admin));
       assert.ok(calls.every(c => c.method === 'GET'));
+    });
+
+    await t.test('login and signup wear the FaberMax site, the admin its look, and both fall back', async () => {
+      const errors = [];
+      const consoleError = console.error;
+      console.error = (...args) => { errors.push(args.join(' ')); };
+      const part = (html, tag) => html.match(new RegExp(`<${tag}\\b[\\s\\S]*?</${tag}>`))?.[0] ?? '';
+      const style = html => html.match(/<html lang="en" style="([^"]*)"/)?.[1] ?? '';
+      const read = async (variant, path) => { const response = await render(variant, path); assert.equal(response.status, 200, path); return response.text(); };
+      try {
+        // DES-APP-1: FaberMax's header and footer around the unchanged form, the same on every site's address.
+        const headers = new Set();
+        for (const variant of ['a', 'b', 'pf']) {
+          const html = await read(variant, '/admin/auth');
+          assert.match(html, /<body class="g-body" data-site-surface="admin" data-app-frame="site"/);
+          const header = part(html, 'header');
+          assert.match(header, /^<header class="s-head pf-head/);
+          assert.match(header, /<a class="s-name" data-site-brand-name href="\/">FaberMax<\/a>/);
+          assert.match(header, /<a class="pf-last on" aria-current="page" href="\/login">Log in<\/a>/);
+          assert.match(header, /href="\/pricing">Pricing</);
+          assert.doesNotMatch(header, /signup|Studio/i);
+          assert.match(part(html, 'footer'), /href="\/login"[^>]*>Log in</);
+          assert.match(html, /<style data-site-look="own">/);
+          assert.match(html, /<form autocomplete="off" method="POST" action="\/admin\/action\/auth\/login">/);
+          assert.match(html, /name="email"[\s\S]*name="password"/);
+          assert.doesNotMatch(html, /href="\/admin" class="font-semibold"/);
+          assert.match(style(html), /--site-color-bg:\s*#f7f6f0/);
+          assert.doesNotMatch(html, /#224466|#ffeecc/);
+          headers.add(header);
+        }
+        assert.equal(headers.size, 1, 'one FaberMax header whichever site address');
+        const signup = await read('b', '/admin/signup');
+        assert.match(signup, /data-app-frame="site"/);
+        assert.match(signup, /action="\/admin\/action\/auth\/signup"/);
+        assert.doesNotMatch(part(signup, 'header'), /aria-current/);
+        assert.deepEqual(errors, []);
+
+        // DES-APP-2: the logo, when FaberMax has one, is the admin's mark; Preview's bar too.
+        appLook.mode = 'logo';
+        for (const path of ['/admin', '/admin/preview?id=3']) {
+          const html = await read('a', path);
+          assert.match(html, /<a href="\/admin" class="inline-flex items-center font-semibold"><img src="\/media\/sites\/fabermax\/logo.png" alt="FaberMax"/, path);
+        }
+
+        // DES-APP-3: unreadable, slow or undrawable look: a working plain frame, logged, retried next time.
+        for (const mode of ['missing', 'slow', 'undrawable']) {
+          appLook.mode = mode;
+          errors.length = 0;
+          for (const [path, action] of [['/admin/auth', 'login'], ['/admin/signup', 'signup']]) {
+            const html = await read('b', path);
+            assert.match(html, /<body data-site-surface="admin" data-app-frame="plain"/, `${mode} ${path}`);
+            assert.match(html, /<header class="border-b[^"]*">\s*<a href="\/admin" class="font-semibold">FaberMax<\/a>\s*<\/header>/);
+            assert.match(html, new RegExp(`action="/admin/action/auth/${action}"`));
+            assert.match(html, /name="password"/);
+            assert.doesNotMatch(html, /class="s-head|data-site-look/);
+            // An unreadable look also leaves the theme fixed; an undrawable menu keeps FaberMax's colours.
+            assert.match(style(html), mode === 'undrawable' ? /--site-color-bg:\s*#f7f6f0/ : /--site-color-bg:\s*#fafaf7/);
+          }
+          const admin = await read('b', '/admin');
+          assert.match(style(admin), mode === 'undrawable' ? /--site-color-bg:\s*#f7f6f0/ : /--site-color-bg:\s*#fafaf7/);
+          assert.ok(errors.length >= 2 && errors.every(line => line.startsWith('[app look] ') && !line.includes('\n')), `${mode}: ${errors}`);
+        }
+        appLook.mode = 'ok';
+        assert.match(await read('b', '/admin/auth'), /data-app-frame="site"/, 'the next request tries the look again');
+      } finally {
+        appLook.mode = 'ok';
+        console.error = consoleError;
+      }
     });
 
     await t.test('Media shortcut and protected screens propagate redirects', async () => {

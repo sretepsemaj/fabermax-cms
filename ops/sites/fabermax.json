@@ -67,16 +67,9 @@
     "extra_link_href": "/login"
   },
   "footer": {
-    "show_custom_links": true,
+    "show_custom_links": false,
     "content": {
-      "custom_links": [
-        {
-          "id": "login",
-          "label": "Log in",
-          "href": "/login",
-          "target": "self"
-        }
-      ]
+      "custom_links": []
     }
   },
   "invite_href": "mailto:aaron@fabermax.com?subject=FaberMax%20invite",

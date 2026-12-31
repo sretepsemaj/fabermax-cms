@@ -1,7 +1,10 @@
 ---
-interface Props { label?: string }
-const { label = 'FaberMax' } = Astro.props;
+// @clause DES-ADM-3, DES-APP-2 — the FaberMax site's logo, or the word, linking to the admin.
+interface Props { label?: string; logo?: { src: string } }
+const { label = 'FaberMax', logo } = Astro.props;
 ---
 <header class="border-b border-[var(--site-color-border)] px-4 py-2">
-	<a href="/admin" class="font-semibold">{label}</a>
+	{logo
+		? <a href="/admin" class="inline-flex items-center font-semibold"><img src={logo.src} alt={label} class="h-7 w-auto" /></a>
+		: <a href="/admin" class="font-semibold">{label}</a>}
 </header>
