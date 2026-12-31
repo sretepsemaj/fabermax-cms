@@ -160,7 +160,7 @@ export function buildSlotEditors(root: ParentNode, options: Omit<SlotEditorOptio
 		const layout = cardLayout(mount);
 		const guide = options.layouts?.[layout] ?? {};
 		if (options.pictureFirst) {
-			const fields = sectionDraws(options.template, 'slot_section', layout, content.values) ?? {};
+			const fields = sectionDraws(options.template, 'slot_section', layout) ?? {};
 			if (card && layout === storyLayout) arrangeStoryBar(card);
 			content.slots = drawnSlots(content.slots ?? [], fields);
 		}

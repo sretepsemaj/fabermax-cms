@@ -6,7 +6,7 @@ import { ownerFailureMessage } from '../../src/site/failure.ts';
 import { renderSitePage } from '../../src/site/route.ts';
 import { fromCms } from '../../src/site/read/cms.ts';
 import { mapSections } from '../../src/site/read/sections.ts';
-import { broken, fixture, text } from '../support/drawing-failures.mjs';
+import { broken, fixture } from '../support/drawing-failures.mjs';
 const fixtureUrl = new URL('./fixtures/mary/cms-live.json', import.meta.url);
 const fixtureBytes = readFileSync(fixtureUrl, 'utf8');
 
@@ -82,7 +82,7 @@ test('DES-ALL-2: Home and page-wide failures retain context; programming failure
   for (const mode of ['unsupported', 'overflow', 'missing', 'empty', 'title']) {
     const data = structuredClone(fixture), home = data.pages.find((page: any) => page.path === '/');
     const photo = { photo: { path: '/missing', alt: 'Photo' } };
-    home.content.sections = mode === 'unsupported' ? [text('home-text')] : mode === 'empty' || mode === 'title' ? [] : [{ id: 'photos', type: 'slot_section', layout: 'slot_section.gallery_strip', content: { values: { photos: mode === 'overflow' ? Array.from({ length: 13 }, () => photo) : [photo] } } }];
+    home.content.sections = mode === 'unsupported' ? [{ id: 'home-old', type: 'rich_text', layout: 'rich_text.default', content: { heading: 'Words', body: 'Saved words.' } }] : mode === 'empty' || mode === 'title' ? [] : [{ id: 'photos', type: 'slot_section', layout: 'slot_section.gallery_strip', content: { values: { photos: mode === 'overflow' ? Array.from({ length: 13 }, () => photo) : [photo] } } }];
     if (mode === 'empty') data.media = [];
     const page = mode === 'title' ? data.pages.find((page: any) => page.path === '/about') : home;
     if (mode === 'title') page.title = '';

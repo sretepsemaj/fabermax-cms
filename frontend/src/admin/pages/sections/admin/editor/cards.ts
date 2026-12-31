@@ -27,7 +27,7 @@ function editorCard(section: Record<string, any>, registry: Record<string, Regis
 	card.dataset.sectionLayout = section.layout;
 	if (section.settings !== undefined) card.dataset.sectionSettings = JSON.stringify(section.settings);
 	card.dataset.active = 'false';
-	if (!sectionDraws(template, section.type, section.layout, content.values ?? content)) {
+	if (!sectionDraws(template, section.type, section.layout)) {
 		card.dataset.legacySection = JSON.stringify(section);
 		card.textContent = "Picture First doesn't show this section; remove it or replace it.";
 		return card;
@@ -60,7 +60,7 @@ export function sectionItem(section: Record<string, any>, registry: Record<strin
 	const card = editorCard(section, registry, template);
 	item.appendChild(card);
 	if (!card.dataset.legacySection && section.type !== 'slot_section') {
-		const fields = sectionDraws(template, section.type, section.layout, { ...section.content, image: { path: 'conditional' } }) ?? {};
+		const fields = sectionDraws(template, section.type, section.layout) ?? {};
 		card.querySelectorAll<HTMLElement>('[data-section-field]').forEach(input => {
 			if (!(input.dataset.sectionField! in fields)) input.closest('label')?.remove();
 		});

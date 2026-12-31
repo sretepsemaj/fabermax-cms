@@ -33,12 +33,12 @@ test('DES-CON-2: Mary moved contact stays Picture First in saved order without m
   const html = main(await render(data));
   assert.ok(html.indexOf('I started representing Mary') < html.indexOf('mailto:'));
   assert.equal(JSON.stringify(original), frozen);
-  const typed = fixture([
-    { type: 'contact_intro', layout: 'contact_intro.left', content: { heading: 'Typed introduction', body: 'Saved typed prose' } },
-    { type: 'contact_details', layout: 'contact_details.left', content: { email: 'typed@example.test', phone: '(555) 123-4567', location: 'Saved typed address' } },
+  const saved = fixture([
+    { type: 'slot_section', layout: 'slot_section.text', content: { values: { title: 'Typed introduction', body: 'Saved typed prose' } } },
+    slot({ email: { label: 'typed@example.test', href: 'mailto:typed@example.test' }, phone: { label: '(555) 123-4567', href: 'tel:5551234567' }, address: 'Saved typed address' }),
   ]).data;
-  const legacy = main(await render(typed));
-  for (const value of ['Typed introduction', 'Saved typed prose', 'mailto:typed@example.test', 'tel:5551234567', '(555) 123-4567', 'Saved typed address']) assert.ok(legacy.includes(value));
+  const drawn = main(await render(saved));
+  for (const value of ['Typed introduction', 'Saved typed prose', 'mailto:typed@example.test', 'tel:5551234567', '(555) 123-4567', 'Saved typed address']) assert.ok(drawn.includes(value));
 });
 
 test('DES-CON-2: optional, repeated, empty and phone-only contact on both page templates', async () => {

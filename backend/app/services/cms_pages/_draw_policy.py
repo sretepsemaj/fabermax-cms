@@ -44,14 +44,7 @@ def _fields(template: str, section: dict) -> dict | None:
         return None
     if layout not in [f"{kind}.{key}" for key in DRAWS["rendering"]["layouts"].get(kind, [])]:
         return None
-    fields = deepcopy(DRAWS["write"]["story"].get(layout if kind == "slot_section" else kind, {}))
-    condition = DRAWS["write"]["conditions"]["picturedFields"].get(kind)
-    values = section.get("content") or {}
-    image = values.get(condition["image"]) if condition and isinstance(values, dict) else None
-    if condition and not (isinstance(image, dict) and image.get("path")):
-        for key in condition["fields"]:
-            fields.pop(key, None)
-    return fields
+    return deepcopy(DRAWS["write"]["story"].get(layout, {}))
 
 
 def _walk(value: Any, node: Any, path: str = "", defaults: Any = None):

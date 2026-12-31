@@ -7,7 +7,7 @@ export function interleavedFixture(template = 'content') {
   const { data } = readingFixture();
   const page = data.pages.find((p: any) => p.path === '/about');
   const parts = structuredClone(page.content.sections.find((s: any) => s.layout === 'slot_section.picture_scenes').content.values.sections.slice(0, 2));
-  const prose = (id: string, body: string) => ({ id, type: 'rich_text', layout: 'rich_text.default', content: { body } });
+  const prose = (id: string, body: string) => ({ id, type: 'slot_section', layout: 'slot_section.text', content: { values: { body } } });
   const feature = { id: 'first-photo', type: 'slot_section', layout: 'slot_section.feature_split', content: { values: { title: 'First photograph', story: orderWords[1], photo: parts[0].image } } };
   parts[1].body = orderWords[3]; delete parts[1].link; delete parts[1].heading;
   const scene = { id: 'second-photo', type: 'slot_section', layout: 'slot_section.picture_scenes', content: { values: { sections: [parts[1]] } } };

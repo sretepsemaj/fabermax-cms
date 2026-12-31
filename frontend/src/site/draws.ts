@@ -11,15 +11,12 @@ export const renderingFields: Record<string, string[]> = description.rendering.f
 
 /**
  * New-write fields, distinct from the renderer's legacy acceptance.
- * @clause DES-ALL-3, DES-HOM-2, DES-SET-4
+ * @clause DES-ALL-3, DES-HOM-2, DES-ONE-5, DES-SET-4
  */
-export function sectionDraws(template: string, type: string, layout: string, values: Record<string, any> = {}): DrawFields | undefined {
+export function sectionDraws(template: string, type: string, layout: string): DrawFields | undefined {
   if (template === 'home') return type === 'slot_section' ? (description.write.home as Record<string, DrawFields>)[layout] : undefined;
   if (!['content', 'contact'].includes(template) || !renderingLayouts[type]?.some(key => layout === `${type}.${key}`)) return undefined;
-  const fields = { ...(description.write.story as Record<string, DrawFields>)[type === 'slot_section' ? layout : type] };
-  const condition = (description.write.conditions.picturedFields as Record<string, {image: string; fields: string[]}>)[type];
-  if (condition && !values[condition.image]?.path) for (const key of condition.fields) delete fields[key];
-  return fields;
+  return { ...(description.write.story as Record<string, DrawFields>)[layout] };
 }
 
 export function expandDrawNode(node: DrawNode): DrawNode {
@@ -43,7 +40,7 @@ export function projectDrawn(value: any, node: DrawNode): any {
 /** @clause DES-ALL-3, DES-HOM-2 */
 export function projectSection(template: string, section: Record<string, any>): Record<string, any> {
   const values = section.type === 'slot_section' ? section.content?.values : section.content;
-  const fields = sectionDraws(template, section.type, section.layout, values);
+  const fields = sectionDraws(template, section.type, section.layout);
   // Unsupported sections are opaque, read-only legacy, never silently converted.
   if (!fields) return section;
   return { ...section, content: section.type === 'slot_section' ? { ...section.content, values: projectDrawn(values, fields) } : projectDrawn(values, fields) };

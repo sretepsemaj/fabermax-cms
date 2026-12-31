@@ -43,7 +43,7 @@ export function sectionsOf(page: CmsPage): RecordValue[] {
 }
 
 /** Map saved values only, preserving section order or reporting incompatibility.
- * @clause DES-ALL-2, DES-ALL-3, DES-CON-1, DES-CON-2, DES-CRD-2, DES-CRD-3, DES-CRD-4, DES-MAP-2, DES-ORD-1
+ * @clause DES-ALL-2, DES-ALL-3, DES-CON-1, DES-CON-2, DES-CRD-2, DES-CRD-3, DES-CRD-4, DES-MAP-2, DES-ONE-5, DES-ORD-1
  */
 export function mapSections(page: CmsPage, library: Library, media: MediaPublicItem[]) {
   const photos = pagePhotos(library, media);
@@ -58,9 +58,9 @@ export function mapSections(page: CmsPage, library: Library, media: MediaPublicI
     try {
     if (!layouts[section.type]?.some(layout => section.layout === `${section.type}.${layout}`)) throw new MappingError(`${context}: unsupported type/layout ${section.type} ${section.layout}`, { reasonCode: 'unsupported_section' });
     const content = object(section.content, context);
-    const v = section.type === 'slot_section' ? object(content.values, context) : content;
+    const v = object(content.values, context);
     const layout = section.layout.split('.').at(-1);
-    const allowed = fields[section.type === 'slot_section' ? layout : section.type];
+    const allowed = fields[layout];
     for (const [key, value] of Object.entries(v)) if (!allowed.includes(key) && (layout === 'contact_visit' || (value !== null && value !== undefined && value !== ''))) throw new MappingError(`${context}: unsupported field ${key}`, { reasonCode: 'invalid_value' });
     if (layout === 'picture_scenes' || layout === 'faq') {
       for (const key of ['title', 'intro']) {
@@ -130,19 +130,6 @@ export function mapSections(page: CmsPage, library: Library, media: MediaPublicI
       addText(contact);
       continue;
     }
-    if (section.type === 'contact_details') {
-      const contact: ContactSection = { kind: 'contact' };
-      for (const key of ['email', 'phone', 'location']) if (v[key] != null && typeof v[key] !== 'string') throw new MappingError(`${context}: invalid ${key}`, { reasonCode: 'invalid_value' });
-      for (const key of ['email', 'phone'] as const) if (nonblank(v[key])) {
-        const prefix = key === 'email' ? 'mailto:' : 'tel:';
-        const href = v[key].toLowerCase().startsWith(prefix) ? v[key] : prefix + (key === 'phone' ? v[key].replace(/[\s().-]/g, '') : v[key]);
-        if (!contactAddress(key, href)) throw new MappingError(`${context}: invalid ${key}`, { reasonCode: 'unsafe_link' });
-        contact[key] = mappedLink({ label: v[key], href }, context);
-      }
-      if (nonblank(v.location)) contact.address = v.location;
-      addText(contact);
-      continue;
-    }
     if (layout === 'link_list') {
       if (!Array.isArray(v.links)) throw new MappingError(`${context}: invalid links list`, { reasonCode: 'invalid_value' });
       const links = v.links.map((entry: unknown) => {
@@ -153,9 +140,9 @@ export function mapSections(page: CmsPage, library: Library, media: MediaPublicI
       addText({ kind: 'links', title: required(v.title, `${context} title`), ...(nonblank(v.intro) ? { intro: v.intro } : {}), links });
       continue;
     }
-    const heading = v.title ?? v.heading ?? v.headline;
+    const heading = v.title ?? v.heading;
     const body = required(v.story ?? v.body, `${context} body`);
-    const photo = v.photo ?? v.image;
+    const photo = v.photo;
     if (photo) {
       if (story.sections.length === 4) throw new MappingError(`${context}: more than four picture sections`, { reasonCode: 'too_many_pictures' });
       order.push({ kind: 'picture', index: story.sections.length });
@@ -168,11 +155,11 @@ export function mapSections(page: CmsPage, library: Library, media: MediaPublicI
         ...(look?.words_color ? { words_color: look.words_color } : {}),
         heading: required(heading, `${context} heading`), body, image: photos.add(photo, context),
         ...(nonblank(v.eyebrow) ? { eyebrow: v.eyebrow } : { number: index + 1 }),
-        ...(v.action || v.primary_action ? { link: mappedLink(v.action ?? v.primary_action, context) } : {}),
+        ...(v.action ? { link: mappedLink(v.action, context) } : {}),
       });
     } else {
-      if (layout === 'feature_split' || section.type === 'image_link_text') throw new MappingError(`${context}: missing required photo`, { reasonCode: 'missing_photo' });
-      if (nonblank(v.eyebrow) || v.action || v.primary_action) throw new MappingError(`${context}: text eyebrow/action cannot be represented`, { reasonCode: 'invalid_value' });
+      if (layout === 'feature_split') throw new MappingError(`${context}: missing required photo`, { reasonCode: 'missing_photo' });
+      if (nonblank(v.eyebrow) || v.action) throw new MappingError(`${context}: text eyebrow/action cannot be represented`, { reasonCode: 'invalid_value' });
       const text: TextSection = { kind: 'text', ...(nonblank(heading) ? { heading } : {}), body };
       addText(text);
     }

@@ -272,7 +272,7 @@ test('authenticated screens, Preview and complete visitor documents', { timeout:
 
     await t.test('POST still validates unsaved edits and returns the complete Preview regardless of stored design', async () => {
       const path = '/admin/preview';
-      const edit = { schema: 'page.sections.v1', sections: [{ id: 'words', type: 'rich_text', layout: 'rich_text.default', content: { body: 'Unsaved fixture words' } }] };
+      const edit = { schema: 'page.sections.v1', sections: [{ id: 'words', type: 'slot_section', layout: 'slot_section.text', content: { values: { body: 'Unsaved fixture words' } } }] };
       const post = content => ({ method: 'POST', body: new URLSearchParams({ id: '3', content_json: content }) });
       for (const variant of ['a','pf']) {
         const init = post(JSON.stringify(edit));

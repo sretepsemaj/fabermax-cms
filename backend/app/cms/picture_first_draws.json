@@ -6,8 +6,6 @@
     "homeLink": "First top-level value with nonblank label and site-path href, then gallery fallback; item links never select it.",
     "homePhotos": "First nonempty gallery_strip photos, one to twelve; Featured otherwise.",
     "layouts": {
-      "content_hero": ["centered", "image_right"], "rich_text": ["default"], "image_link_text": ["image_left", "image_right"],
-      "contact_intro": ["left", "center", "right"], "contact_details": ["left", "center", "right"],
       "slot_section": ["feature_split", "text", "link_list", "contact_visit", "picture_scenes", "faq", "call_to_action"]
     },
     "fields": {
@@ -15,9 +13,7 @@
       "text": ["title", "heading", "body", "eyebrow"], "link_list": ["title", "intro", "links"],
       "picture_scenes": ["title", "intro", "sections"], "faq": ["title", "intro", "questions"],
       "call_to_action": ["title", "text", "action", "second_action"],
-      "contact_visit": ["title", "name", "socials", "intro", "photo", "email", "phone", "address", "address_label", "hours", "hours_label", "reach_label", "action"],
-      "content_hero": ["headline", "body", "image", "eyebrow", "primary_action"], "rich_text": ["heading", "body"],
-      "image_link_text": ["heading", "body", "image"], "contact_intro": ["eyebrow", "heading", "body"], "contact_details": ["email", "phone", "location"]
+      "contact_visit": ["title", "name", "socials", "intro", "photo", "email", "phone", "address", "address_label", "hours", "hours_label", "reach_label", "action"]
     }
   },
   "transport": {
@@ -53,10 +49,9 @@
       "slot_section.call_to_action": {"title": true, "text": true, "action": "link", "second_action": "link"}
     },
     "conditions": {
-      "picturedFields": {},
       "home": {"maxPhotoStrips": 1, "maxLinks": 1, "maxPhotos": 12, "sitePathOnly": true},
       "legacyHomeChoices": "Saved populated strips reserve one exact occurrence across moves/removal. Saved CTA action occurrences remain editable allowed fields, including Mary's previously shadowed CTA; this permits neither a new shadowed action nor duplicate occurrences. Unsupported legacy sections and undrawn fields still require exact identity and values. New content starts with one effective strip and one site link.",
-      "explanation": "Only the effective Home strip and top-level site link are writable. Home external links and new shadowed values are refused. Text-only content_hero cannot have eyebrow/action. Scenes title equal to page title, feature heading/body aliases, text heading aliases and flat link-list entries remain rendering compatibility only; do not silently translate old public input. FAQ title/intro, scene title/intro, image crop/link, and list notes are not drawing choices."
+      "explanation": "Only the effective Home strip and top-level site link are writable. Home external links and new shadowed values are refused. Scenes title equal to page title, feature heading/body aliases, text heading aliases and flat link-list entries remain rendering compatibility only; do not silently translate old public input. FAQ title/intro, scene title/intro, image crop/link, and list notes are not drawing choices."
     },
     "mediaDefaults": {
       "source": {"mode": "filtered", "media_role": "media_image", "collection": ""},
