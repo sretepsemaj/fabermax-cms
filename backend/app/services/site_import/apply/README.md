@@ -6,8 +6,8 @@ status: current
 
 # Import application
 
-[Importer requirements](../site-import.md). Specifications are built before acquisition, drawing
-and persistence. The shared writer and prepared visitor/export gate remain the mutation boundary.
+[Importer requirements](../site-import.md). Every import is a Picture First import (DES-ONE-6).
+Specifications are built before acquisition, drawing and persistence. The shared writer and prepared visitor/export gate remain the mutation boundary.
 
 | File | Purpose |
 |---|---|
@@ -25,20 +25,11 @@ and persistence. The shared writer and prepared visitor/export gate remain the m
 | `prepared.py` | Pre-mutation upload identities and serialized prospective writes |
 | `drawing.py` | Actual visitor/export drawing check, including sites with no settings row |
 | `visibility.py` | Lost-word and lost-image verification |
-| `writer.py` | Resolve assets and persist validated pages and structural gallery parents in the active tenant. Adapt legacy recipe Home and omit duplicate title-only story intros; source-led plans use their checked fields. |
-| `recipe_galleries.py` | Keep recipe collection addresses, file their images in addressed categories, and publish matching gallery leaves without taking another page’s path. For a grouped shop the leaves go under its single menu group, with links from the original entry addresses. On replace, only a published media leaf under the intended parent with the stored source URL and original category route can be reused. Drafts, owner pages and older unmarked pages reserve their addresses; the recipe uses a free suffix instead. |
-| `documents.py` | Linked document discovery |
+| `writer.py` | Resolve assets and persist validated pages, structural gallery parents and old-address redirects in the active tenant; refuse a second import unless it replaces the first |
+| `documents.py` | Linked document discovery and file names |
 | `fresh.py` | Explicit fresh-import removal |
-| `mapping.py` | Legacy recipe mapping; carry the source collection or gallery URL into route allocation |
-| `onto_starter.py` | Starter mapping |
-| `outline.py` | Organizer outline mapping |
-| `outline_values.py` | Outline values |
-| `series.py` | Starter gallery series |
-| `style_pages.py` | Starter page styles |
-| `lists.py` | List conversion |
-| `sources.py` | Source selection |
+| `mapping.py` | The shared link value import sections use |
 | `titles.py` | Shared title helpers |
-| `words.py` | Shared prose helpers |
 
 An actual source hub wins over --collection. Without one, an explicit collection supplies the
 new media parent and replaces the first gallery menu place; gallery labels remain independent

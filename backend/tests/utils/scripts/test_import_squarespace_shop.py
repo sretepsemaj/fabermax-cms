@@ -83,12 +83,6 @@ def setup(db, tmp_path, monkeypatch, mode="live", inline_markup=False):
         return p
 
     monkeypatch.setattr(cli, "import_workspace", workspace)
-
-    def no_provider(*a, **k):
-        pytest.fail("Picture First must not organize or dress from a starter")
-
-    monkeypatch.setattr(cli, "organize_import", no_provider)
-    monkeypatch.setattr(cli, "stage_design_db", no_provider)
     args = ["--site", site.slug]
     saved = None
     if mode == "saved":

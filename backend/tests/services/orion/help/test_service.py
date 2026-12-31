@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 from app.schemas.cms_pages import CmsPageCreate
 from app.services.cms_pages.commands import create_admin_page_db
 from app.services.orion.help import answer_help
-from tests.support.payloads.section_builder import model_result
+from tests.support.payloads.orion_model import model_result
 
 CALL = "app.services.orion.help.service.run_orion_json_model"
 

@@ -18,6 +18,7 @@ from tests.support.payloads.cms_pages import (
     page_payload,
     section,
     sections_content,
+    sent_parts,
 )
 
 
@@ -46,30 +47,31 @@ def _assert_content_invalid(res: Any, loc_start: list[str | int]) -> None:
             ["body", "content", "schema"],
             id="section-without-type",
         ),
-        pytest.param(
-            "content",
-            sections_content(section("hero", "hero.centered", {})),
-            ["body", "content", "sections", 0],
-            id="section-type-of-another-template",
-        ),
+        # DES-ONE-5: only slot sections are saved; every older section type is refused.
+        *[
+            pytest.param(template, sections_content(section(kind, f"{kind}.{layout}", {})),
+                         ["body", "content", "sections", 0, "type"], id=f"old-type-{kind}")
+            for template, kind, layout in [
+                ("home", "hero", "centered"), ("home", "image_link_text", "image_left"),
+                ("content", "content_hero", "centered"), ("content", "rich_text", "default"),
+                ("content", "image_link_text", "image_left"), ("content", "thumbnail_grid", "grid"),
+                ("contact", "contact_intro", "center"), ("contact", "contact_details", "center"),
+                ("contact", "contact_form_block", "center"),
+            ]
+        ],
         pytest.param(
             "contact",
-            sections_content(section("contact_details", "contact_details.middle", {})),
-            ["body", "content", "sections", 0, "contact_details", "layout"],
+            sections_content(section("slot_section", "slot_section.middle", {"values": {}})),
+            ["body", "content", "sections", 0, "layout"],
             id="unknown-layout",
-        ),
-        pytest.param(
-            "content",
-            sections_content(section("rich_text", "rich_text.default", {"headng": "Typo"})),
-            ["body", "content", "sections", 0, "rich_text", "content", "headng"],
-            id="misspelled-section-field",
         ),
         pytest.param(
             "home",
             sections_content(
-                section("hero", "hero.centered", {"primary_action": {**action(), "target_type": "mail"}})
+                section("slot_section", "slot_section.call_to_action",
+                        {"values": {"action": {**action("Go", "/go"), "target_type": "mail"}}})
             ),
-            ["body", "content", "sections", 0, "hero", "content", "primary_action", "target_type"],
+            ["body", "content", "sections", 0],
             id="unknown-action-target",
         ),
         pytest.param(
@@ -112,24 +114,13 @@ def test_create_page_with_invalid_content_stores_nothing(admin_client: TestClien
     assert admin_client.get(URL).json()["data"]["items"] == []
 
 
-def test_create_page_with_too_many_thumbnails_returns_422(admin_client: TestClient) -> None:
-    thumbnail = {"image": {"source": "path", "path": "/a.webp"}}
-    grid = section("thumbnail_grid", "thumbnail_grid.grid", {"thumbnails": [thumbnail] * 11})
-
-    res = _post_content(admin_client, "content", sections_content(grid))
-
-    _assert_content_invalid(
-        res, ["body", "content", "sections", 0, "thumbnail_grid", "content", "thumbnails"]
-    )
-
-
 def test_create_page_keeps_section_fields_not_sent(admin_client: TestClient) -> None:
     # Only the submitted keys are stored; the model's defaults are not added.
-    content = sections_content(section("rich_text", "rich_text.default", {"body": "  A quote  "}))
+    content = sections_content(section("slot_section", "slot_section.text", {"values": {"body": "A quote"}}))
 
     page = create_page(admin_client, {**page_payload("/quote"), "content": content})
 
-    assert page["content"] == {**content, 'show_page_header': True}
+    assert sent_parts(page["content"]) == sent_parts({**content, "show_page_header": True})
 
 
 def test_create_media_page_fills_missing_fields_with_defaults(admin_client: TestClient) -> None:
@@ -163,14 +154,6 @@ def test_create_media_page_drops_empty_links(admin_client: TestClient) -> None:
 
     page = _legacy_media_fields(admin_client, content)
     assert page["content"]["links"] == [action("Series", "/series")]
-
-
-def test_create_custom_page_accepts_any_object(admin_client: TestClient) -> None:
-    content = {"sections": [{"bogus": 1}], "free": "form"}
-
-    page = create_page(admin_client, {**page_payload("/free", template="custom"), "content": content})
-
-    assert page["content"] == content
 
 
 # Slot sections: a layout with slots, compiled and checked on save.

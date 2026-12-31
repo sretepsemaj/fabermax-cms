@@ -4,8 +4,6 @@ import { normalizeApiBase, resolveApiBaseUrl } from '../../../../lib/api';
 import { redirectWithErrorKey, redirectWithErrorText, redirectWithMessageKey } from '../../../../lib/admin/actionMessages';
 import { normalizeCmsPagePath } from '../../core/pagePaths';
 import { createAdminPage } from '../api';
-import { createDefaultContactSectionsContent } from '../../templates/contact/sections/defaults';
-import { createDefaultContentSectionsContent } from '../../templates/content/sections/defaults';
 import { pageErrorKey, pageErrorMessage } from '../errors';
 
 function resolveSsrApiBaseUrl(origin: string): string {
@@ -82,13 +80,8 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
 
 	const title = rawTitle || defaultTitle(template);
 	const path = normalizeCmsPagePath(rawPath || defaultPath(template, title));
-	// Empty content asks the backend for the template's default content.
-	let content: Record<string, unknown> = {};
-	if (template === 'content') {
-		content = createDefaultContentSectionsContent();
-	} else if (template === 'contact') {
-		content = createDefaultContactSectionsContent();
-	}
+	// Empty content asks the backend for the template's default: no sections (DES-ONE-5).
+	const content: Record<string, unknown> = {};
 
 	const payload = {
 		title,

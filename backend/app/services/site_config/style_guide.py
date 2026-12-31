@@ -22,7 +22,6 @@ def get_style_guide(db: Session) -> StyleGuideRead:
 
 def set_style_guide(db: Session, text: str, *, commit: bool = True) -> StyleGuideRead:
     row = ensure_site_config_row(db, commit=commit)
-    row.identity_json = {**row.identity_json, 'page_design': 'picture_first'}
     row.style_guide = text.strip()
     db.commit() if commit else db.flush()
     return StyleGuideRead(style_guide=row.style_guide)

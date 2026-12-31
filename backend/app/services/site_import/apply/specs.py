@@ -61,29 +61,14 @@ class PageSpec:
     source_seo_description: str = ""
     source_prose: str = ""
     picture_count: int = 0
-    # Original collection/gallery URL for replacement of its generated recipe leaves.
-    recipe_source_url: str = ""
-
-
-@dataclass
-class MenuGroupSpec:
-    """Pages to put under one menu item once they exist, by address."""
-    label: str
-    paths: list[str]
-    # The page that becomes the menu item, when its address is not the label's (/gallery for "Series").
-    group_path: str | None = None
 
 
 @dataclass
 class ApplySpec:
     pages: list[PageSpec] = field(default_factory=list)
-    # Several collections go under one menu item, named for the review to change.
-    menu_group: MenuGroupSpec | None = None
     media: list[MediaSpec] = field(default_factory=list)
     documents: list[DocumentSpec] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
-    # Set as the site's style guide when it has none (an import onto a starter).
-    style_guide: str = ""
     # Exact source identities; item destinations are resolved from uploader results.
     source_url: str = ""
     source_hosts: list[str] = field(default_factory=list)

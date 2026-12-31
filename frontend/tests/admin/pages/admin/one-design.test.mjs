@@ -42,7 +42,7 @@ test('DES-ONE-1: private saved and unsaved Preview; stale settings form saves an
       assert.deepEqual(pages,original);
       const settings = await (await render('/admin/site')).text(); assert.doesNotMatch(settings,/name="page_design"/);
       const save = await render('/admin/action/site/save', {page_design:'classic',site_name:'Reopened studio',tagline:'Tag',look:'own',logo_alt_text:'Logo',default_seo_title:'Search',theme_colors_page_text:'#765432',primary_font:'arial'});
-      assert.equal(save.status,303); assert.equal(site.identity.page_design,'picture_first'); assert.equal(site.identity.tagline,'Tag');
+      assert.equal(save.status,303); assert.ok(!Object.hasOwn(site.identity,'page_design'), 'DES-ONE-5: no page design is sent'); assert.equal(site.identity.tagline,'Tag');
       assert.equal(site.identity.look,'own'); assert.equal(site.identity.logo_alt_text,'Logo'); assert.equal(site.seo_defaults.title,'Search');
       assert.ok(!Object.hasOwn(site.theme,'colors')); assert.equal(site.theme.fonts.primary,'arial');
       assert.match(await (await render('/admin/site')).text(),/Reopened studio/);

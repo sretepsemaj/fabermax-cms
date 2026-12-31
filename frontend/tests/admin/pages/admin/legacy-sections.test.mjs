@@ -37,8 +37,9 @@ test('DES-ORG-4 DES-ONE-2: legacy cards stay read-only through edit, removal, Un
       if (template !== 'home') {
         const neighbor = page.locator(`[data-page-section][data-section-id="${expected.sections[0].id}"]`);
         await neighbor.locator('[data-section-summary-panel]').click();
-        expected.sections[0].content.body = 'Changed only these words';
-        await neighbor.locator('[data-section-field="body"]').fill(expected.sections[0].content.body);
+        // DES-ONE-5: the neighbour is a slot section; the older card beside it stays read-only.
+        expected.sections[0].content.values.body = 'Changed only these words';
+        await neighbor.locator('[data-slot-value="body"] textarea').fill(expected.sections[0].content.values.body);
         assert.deepEqual(await submit(template, true), expected);
       }
       await item.locator('[data-section-delete]').click();

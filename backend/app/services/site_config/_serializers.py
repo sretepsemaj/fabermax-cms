@@ -68,7 +68,6 @@ def _resolve_identity_payload(
 
     return {
         "site_name": identity_data.get("site_name", "My Site"),
-        "page_design": "picture_first",
         "look": "own" if identity_data.get("look") == "own" else "picture_first",
         "tagline": _string(identity_data.get("tagline")) or None,
         "logo_media_key": identity_data.get("logo_media_key"),

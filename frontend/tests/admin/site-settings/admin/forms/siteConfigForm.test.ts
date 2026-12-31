@@ -5,19 +5,18 @@ import { normalizeIdentitySettings, parseIdentitySettings } from '../../../../..
 const read = (path: string) => readFileSync(new URL('../../../../../src/admin/site-settings/' + path, import.meta.url), 'utf8');
 
 test('DES-SET-1 DES-SET-2: untouched saved form retains settings on unrelated save', () => {
-  for (const page_design of ['classic', 'picture_first']) {
-    const saved = normalizeIdentitySettings({ page_design, tagline: '  Studio  ' });
-    const form = new FormData();
-    for (const [key, value] of Object.entries(saved)) form.set(key, value ?? '');
-    form.set('site_name', 'Changed');
-    assert.deepEqual(parseIdentitySettings(form), saved);
-    form.set('tagline', ' \n');
-    assert.equal(parseIdentitySettings(form).tagline, null);
-  }
+  const saved = normalizeIdentitySettings({ tagline: '  Studio  ' });
   const form = new FormData();
-  assert.deepEqual(parseIdentitySettings(form), { page_design: 'picture_first', tagline: null });
-  form.set('page_design', 'classic');
-  assert.equal(parseIdentitySettings(form).page_design, 'picture_first');
+  for (const [key, value] of Object.entries(saved)) form.set(key, value ?? '');
+  form.set('site_name', 'Changed');
+  assert.deepEqual(parseIdentitySettings(form), saved);
+  form.set('tagline', ' \n');
+  assert.equal(parseIdentitySettings(form).tagline, null);
+  const empty = new FormData();
+  assert.deepEqual(parseIdentitySettings(empty), { tagline: null });
+  // DES-ONE-5: a page design value in a stale form is never sent.
+  empty.set('page_design', 'classic');
+  assert.ok(!('page_design' in parseIdentitySettings(empty)));
   assert.match(read('admin/forms/siteConfigForm.ts'), /\.\.\.parseIdentitySettings\(form\)/);
 });
 

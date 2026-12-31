@@ -48,10 +48,10 @@ one folder per job (opening, showcase, story, proof, information, next_step):
 | process overview | one overview photo beside a numbered sequence | photo left, photo right | all |
 | enquiry introduction | closing invitation with an expandable explanation, not a form | band, plain | all |
 
-The approved brand-led homepage is now saved as **Blueprint v1**, a named
-header/body/footer/theme combination with a one-page recipe. See
-[blueprint-family.md](blueprint-family.md) for its definition, private reuse
-proof and operator commands. Customer content is not part of the family.
+The approved brand-led homepage was saved as **Blueprint v1**, a named
+header/body/footer/theme combination with a one-page recipe. Blueprint, the
+other starters and their demos were removed (DES-ONE-6): they built pages
+Picture First cannot draw.
 Hero and Photos now have five looks each; the new choices are explicit,
 opt-in compositions rather than replacements for existing looks.
 
@@ -195,10 +195,8 @@ owner permission. Aim for one build/migration-and-review cycle a day, not a
 guarantee that every complex site is finished in a day. This section is a
 plan, not shipped functionality.
 
-Implementation sequence and verified code gaps:
-[Coordinated design families and the first roofing starter](design-family-starters-plan.md).
-The first seven-page local fictional example is built; see
-[Roofline Studio demo](roofing-demo.md) for viewing, checks and limitations.
+The coordinated design families plan and the Roofline Studio demo were removed
+with the starters (DES-ONE-6).
 
 ### Save the outfit, not the customer's content
 

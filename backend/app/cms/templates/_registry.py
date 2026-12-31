@@ -1,4 +1,4 @@
-"""The one registry of page templates, `custom` included."""
+"""The one registry of page templates: only those Picture First draws (DES-ONE-5)."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ from typing import get_args
 
 from app.schemas.page_templates import PageTemplateValue
 
-from . import contact, content, custom, home, media
+from . import contact, content, home, media
 from ._types import PageTemplateDefinition
 
 _DEFINITIONS: dict[str, PageTemplateDefinition] = {
@@ -16,7 +16,6 @@ _DEFINITIONS: dict[str, PageTemplateDefinition] = {
         contact.DEFINITION,
         content.DEFINITION,
         media.DEFINITION,
-        custom.DEFINITION,
     )
 }
 

@@ -44,7 +44,7 @@ every site (DES-ONE-1); ordinary visitor recovery is governed by DES-ALL-1.
 | [Header, footer and menu](#header-footer-and-menu) | DES-HDR-2, DES-FTR-1, DES-FTR-2, DES-FTR-3, DES-MNU-1, DES-MNU-2, DES-HOM-3, DES-KEEP-1 | 7 Current, 1 Superseded |
 | [The admin](#the-admin) | DES-ADM-1, DES-ADM-2, DES-ADM-3, DES-ADM-4 | 4 Current |
 | [Story card](#story-card) | DES-CRD-1, DES-CRD-2, DES-CRD-3, DES-CRD-4, DES-CRD-5 | 5 Current |
-| [Picture First only](#picture-first-only) | DES-ONE-1, DES-ONE-2, DES-ONE-3, DES-ONE-4 | 4 Current |
+| [Picture First only](#picture-first-only) | DES-ONE-1, DES-ONE-2, DES-ONE-3, DES-ONE-4, DES-ONE-5, DES-ONE-6, DES-ONE-7 | 4 Current, 3 Planned |
 | [Where things live](#where-things-live) | DES-ORG-1, DES-ORG-2, DES-ORG-3, DES-ORG-4, DES-ORG-5, DES-ORG-6 | 6 Current |
 
 ## Screens
@@ -1324,6 +1324,54 @@ build that removes the matching code.
 Classic does"); once Classic is gone they would describe code that no longer exists.
 
 Status: Current · Implemented by: `frontend/src/site/route.ts` (renderSitePage is the spec's sole drawing reference); frontend/src/site/designs.md (single-design rules and supersession records) · Spans: `frontend/tests` · Verified by: `frontend/tests/site/single-design.test.mjs` "DES-ONE-4 documents one design and keeps superseded rules as tombstones".
+
+### DES-ONE-5
+
+**The backend saves only what Picture First draws.**
+Every page save MUST be checked against what Picture First draws, from the admin, Orion, the
+importers and the scripts alike. A page's template MUST be home, content, contact or media; the
+unchecked `custom` template MUST NOT exist. A page's sections MUST be slot sections whose layout
+Picture First draws; the older section types (hero, image_link_text, content_hero, rich_text,
+thumbnail_grid, contact_intro, contact_details, contact_form_block) MUST NOT be saved, and
+Picture First MUST NOT keep code that draws them. The site settings MUST NOT hold a page design
+choice; a stored value is ignored. A new Home, content or contact page MUST start with sections
+Picture First draws. Every page of every live site MUST draw exactly as before.
+
+*Why:* the visitor side was already one design (DES-ONE-1), but the backend still accepted and
+started pages with Classic sections, so a save could make a page that answers 404. A query of the
+live sites on 2026-12-31 found only Picture First sections, so nothing needs moving.
+
+Status: Planned
+
+### DES-ONE-6
+
+**Only the Picture First builders remain.**
+The backend MUST NOT keep code that builds pages Picture First cannot draw: the six site
+starters and the script and import options that apply them (`apply_starter.py`, `--starter`,
+`--orion`, `--outline`, `--galleries-as-series`), Orion's site organizer, the folder import
+(`--folder`), the import modules only those use, the design families other than the palette the
+import look reads, the Blueprint and roofing demos, the redesign preview
+(`preview_site_import.py`), and the section builder and template gallery scripts. The
+Squarespace and saved-copy imports, copying a site already in FaberMax (IMP-CPY-1) and content
+files (`apply_site_content.py`) MUST keep working unchanged.
+
+*Why:* these builders made Classic pages; DES-ONE-1 promised a starter or demo site would be Picture
+First from the start, and they never were. Wendy, the last folder import, is now copied instead.
+
+Status: Planned
+
+### DES-ONE-7
+
+**The section library holds only layouts Picture First draws.**
+The built-in section library, which the admin and Orion choose from, MUST hold only the layouts
+Picture First draws (those in `draws.json`). Every other layout definition MUST be removed, with
+the content scenes only those layouts used. This narrows DES-ONE-3, which kept every layout
+definition for its slot names. The "classic" look mood is a style word and stays.
+
+*Why:* a layout the admin or Orion can choose but Picture First cannot draw is the same broken
+promise as DES-ONE-2; most of the library was written for Classic.
+
+Status: Planned
 
 ## Where things live
 

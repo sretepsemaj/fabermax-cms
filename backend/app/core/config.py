@@ -98,17 +98,6 @@ ORION_MODEL_NAME = os.getenv("ORION_MODEL_NAME", "gpt-5.4-mini").strip() or "gpt
 ORION_MODEL_MAX_OUTPUT_TOKENS = env_int("ORION_MODEL_MAX_OUTPUT_TOKENS", 1200)
 ORION_MODEL_TIMEOUT_SECONDS = env_int("ORION_MODEL_TIMEOUT_SECONDS", 30)
 
-# The section builder writes whole layouts: a stronger model, more room to
-# answer and more time. See orion/workflows/section-builder.md.
-ORION_SECTION_BUILDER_MODEL = os.getenv("ORION_SECTION_BUILDER_MODEL", "gpt-5.4").strip() or "gpt-5.4"
-ORION_SECTION_BUILDER_MAX_OUTPUT_TOKENS = env_int("ORION_SECTION_BUILDER_MAX_OUTPUT_TOKENS", 16000)
-ORION_SECTION_BUILDER_TIMEOUT_SECONDS = env_int("ORION_SECTION_BUILDER_TIMEOUT_SECONDS", 180)
-
-# The import organizer arranges a whole imported site in one answer: the
-# same strong model, more room and more time. See orion/workflows/import-organizer.md.
-ORION_ORGANIZER_MODEL = os.getenv("ORION_ORGANIZER_MODEL", "gpt-5.4").strip() or "gpt-5.4"
-ORION_ORGANIZER_MAX_OUTPUT_TOKENS = env_int("ORION_ORGANIZER_MAX_OUTPUT_TOKENS", 32000)
-ORION_ORGANIZER_TIMEOUT_SECONDS = env_int("ORION_ORGANIZER_TIMEOUT_SECONDS", 420)
 
 # The interpreter ("Ask Orion" in the page editor) answers one request on one
 # page. See orion/workflows/interpreter.md.

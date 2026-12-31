@@ -72,26 +72,18 @@ def sample_plan() -> ImportPlan:
     return ImportPlan.model_validate_json((SQUARESPACE.parent / 'sample-plan.json').read_bytes())
 
 
-def with_second_collection(plan: ImportPlan) -> ImportPlan:
-    """The made-up shop with a second collection, Bracelets at /bracelets-1, as Squarespace numbers it."""
-    rings = plan.collections[0]
-    bracelets = rings.model_copy(deep=True, update={"path": "/bracelets-1", "title": "Bracelets", "original_title": None})
-    for product in bracelets.products:
-        product.path = product.path.replace("/rings/", "/bracelets-1/")
-        product.image_urls = [url.replace("images.example/", "images.example/bracelets-") for url in product.image_urls]
-    return plan.model_copy(update={"collections": [rings, bracelets]})
-
-
 PRESS_PDFS = (BASE + "/s/Southwest-Art-July-2008-86da.pdf", BASE + "/s/Pastel-Journal-2001-kmuh.pdf")
 
 
-def with_press_page(plan: ImportPlan) -> ImportPlan:
-    """The made-up site with a Selected Press page: a line, then a heading per article, each a link to a PDF."""
+def press_page() -> ImportPage:
+    """A Selected Press page: a line, then a link per article to a PDF, as the reader keeps them."""
     titles = ("Southwest Art, July 2008", "The Pastel Journal, 2001")
-    press = ImportPage(
+    pairs = list(zip(titles, PRESS_PDFS, strict=True))
+    return ImportPage(
         source_url=f"{BASE}/selected-press", path="/selected-press", title="Selected Press", kind="text",
-        blocks=[ImportBlock(type="paragraph", text="click on any publication for full text"),
-                *(ImportBlock(type="heading", text=title) for title in titles)],
-        links=[ImportLink(text=title, href=url.removeprefix(BASE)) for title, url in zip(titles, PRESS_PDFS, strict=True)],
+        blocks=[ImportBlock(type="paragraph", text="click on any publication for full text",
+                            html="<p>click on any publication for full text</p>"),
+                *(ImportBlock(type="paragraph", text=title, html=f'<p><a href="{url.removeprefix(BASE)}">{title}</a></p>')
+                  for title, url in pairs)],
+        links=[ImportLink(text=title, href=url.removeprefix(BASE)) for title, url in pairs],
     )
-    return plan.model_copy(update={"pages": [*plan.pages, press]})

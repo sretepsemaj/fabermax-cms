@@ -42,10 +42,10 @@ test('DES-MNU-1 DES-ALL-3: operators and owners get drawn controls recursively; 
    });
    if(template!=='home'){assert.ok(help.length);assert.ok(help.every(Boolean));}
    if(['content','contact'].includes(template)) {
-    // Picture First supports both legacy types. Classic's server-rendered
-    // template-specific controls intentionally remain as before.
-    assert.equal(await page.locator('[data-section-id="legacy-intro"] textarea[data-section-field="body"]').count(),1);
-    assert.equal(await page.locator('[data-section-id="legacy-rich"] textarea[data-section-field="body"]').count(),1);
+    // DES-ONE-5: older section types are never saved, so their cards offer no editing.
+    assert.equal(await page.locator('[data-section-id="legacy-intro"] textarea[data-section-field="body"]').count(),0);
+    assert.equal(await page.locator('[data-section-id="legacy-rich"] textarea[data-section-field="body"]').count(),0);
+    assert.ok((await options()).every(x=>!x.startsWith('type:')), 'only slot sections can be added');
    }
    let content=await submit(template);
    assert.ok(!('picture_split' in content));
@@ -92,12 +92,6 @@ test('DES-MNU-1 DES-ALL-3: operators and owners get drawn controls recursively; 
      await page.locator('[data-section-editor-card][data-active="true"] [data-section-layout-select]').evaluate(e=>{e.value='slot_section.text';e.dispatchEvent(new Event('change',{bubbles:true}));});
      assert.deepEqual(await page.locator('[data-section-editor-card][data-active="true"] [data-slot-fields] > [data-slot-value]').evaluateAll(es=>es.map(e=>e.dataset.slotValue).sort()),['body','title']);
      assert.ok(await page.locator('[data-section-editor-card][data-active="true"] [data-slot-value="body"]').textContent().then(text=>text.includes('To add a link, write [words](address)')));
-     await choose(template==='content'?'type:content_hero':'type:contact_intro');await click('[data-add-page-section]');
-     if(template==='content'){
-      const active='[data-section-editor-card][data-active="true"]';
-      for(const [selector,value] of [['[data-section-field="headline"]','Typed heading'],['[data-section-field="body"]','Typed body'],['[data-section-image-field="path"]','/media/typed.webp'],['[data-section-image-field="alt"]','Typed alt'],['[data-section-field="eyebrow"]','Typed label'],['[data-section-action="primary_action"] [data-section-action-field="label"]','Typed action'],['[data-section-action="primary_action"] [data-section-action-field="href"]','/work']])await page.locator(active+' '+selector).evaluate((e,v)=>{e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));},value);
-      const typed=(await submit(template)).sections.find(s=>s.type==='content_hero');assert.equal(typed.content.primary_action.label,'Typed action');assert.equal(typed.content.image.alt,'Typed alt');assert.equal(typed.content.eyebrow,'Typed label');assert.ok(!typed.content.image.link);
-     }else assert.equal(await page.locator('[data-section-editor-card][data-active="true"] [data-section-field="eyebrow"]').count(),0);
     }
    }
    if (story) {

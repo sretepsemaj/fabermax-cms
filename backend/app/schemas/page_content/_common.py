@@ -44,11 +44,6 @@ class SectionImage(StrictModel):
     link: SectionAction | None = None
 
 
-class SectionThumbnail(StrictModel):
-    image: SectionImage
-    link: SectionAction | None = None
-
-
 class SectionBase(StrictModel):
     """Fields every section has; subclasses add `type`, `layout` and `content`."""
 

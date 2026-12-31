@@ -17,6 +17,7 @@ from tests.support.payloads.cms_pages import (
     section,
     sections_content,
     seed_page_row,
+    sent_parts,
 )
 
 SECTIONED = ["home", "contact", "content"]
@@ -79,16 +80,17 @@ def test_patch_template_among_sectioned_templates_carries_sections_over(
     assert (page["template"], page["content"]) == ('contact', created['content'])
 
 
-def test_patch_template_with_sections_the_new_template_lacks_returns_422(
+def test_patch_template_between_content_and_contact_keeps_the_slot_sections(
     admin_client: TestClient,
 ) -> None:
+    # DES-ONE-5: both hold slot sections only, so a template change carries them over.
     created = _create(admin_client, "content")
 
     res = admin_client.patch(page_url(created["id"]), json={"template": "contact"})
 
-    assert_api_error(
-        res, resource=RESOURCE, action="update", code="ADMIN_PAGE_CONTENT_INVALID", status_code=422
-    )
+    page = assert_api_success(res, resource=RESOURCE, action="update")["data"]["page"]
+    assert page["template"] == "contact"
+    assert sent_parts(page["content"]) == sent_parts(created["content"])
 
 
 @pytest.mark.parametrize(
@@ -125,7 +127,8 @@ def test_patch_template_between_media_and_sections_with_content_succeeds(
     expected = page_content(new)
     if new in {"content", "contact"}:
         expected["show_page_header"] = True
-    assert (page["template"], page["content"]) == (new, expected)
+    assert page["template"] == new
+    assert (sent_parts(page["content"]) if new != "media" else page["content"]) == (sent_parts(expected) if new != "media" else expected)
 
 
 @pytest.mark.parametrize(("current", "new"), [("media", "home"), ("contact", "media")])

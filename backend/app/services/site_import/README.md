@@ -6,7 +6,7 @@ status: current
 
 # Site import
 
-**Routing today (DES-ONE-1):** Live and saved Squarespace sources use the Picture First import path regardless of historical target design. Folder input is a separate import format. The earlier Classic comparison runs below describe their original releases, not selectable designs. The local migration demo also produces Picture First snapshots with local picture dimensions and strict export checking.
+**Routing today (DES-ONE-1, DES-ONE-6):** Live and saved Squarespace sources and copies of a site already in FaberMax use the Picture First import path regardless of historical target design; the folder, starter and Orion outline imports are removed. The earlier Classic comparison runs below describe their original releases, not selectable designs. The local migration demo also produces Picture First snapshots with local picture dimensions and strict export checking.
 
 **Status:** Saved-copy import (IMP-SAV-1), Picture First page fidelity (IMP-PAG-1/2/3/4/5/6) and draw-before-save (IMP-PF-1) are built with focused checks passing. Their clauses remain Planned because the FAS docs tool cannot cite Python yet. R3-001 is the explicit gallery menu-place limit below. IMP-SEO-1/2 are implemented and remain Planned for the same documentation-tool limitation.
 **Spec:** [Moving a site into FaberMax](site-import.md)
@@ -19,7 +19,7 @@ The command is [import_squarespace.py](../../utils/scripts/import_squarespace.py
 | `fetch.py` | Fetcher protocol, HTTP acquisition and limits |
 | `acquired.py` | Picture First live preflight binary cache |
 | `saved.py` | Read-only saved raw pages, manifest assets, in-memory file cache and source discovery |
-| `workspace.py` | Separate run workspaces and saved plans/outlines |
+| `workspace.py` | Separate run workspaces and saved plans |
 | `preview.py` | Import summaries |
 | `look_read.py` | Named role findings and catalogue-only font choices |
 | `look_page.py` | Visible header, title, image and role-bearing elements |
@@ -29,9 +29,8 @@ The command is [import_squarespace.py](../../utils/scripts/import_squarespace.py
 | `html_blocks.py` | Source HTML content extraction |
 | `seo_words.py` | Plain meaningful source SEO and equivalent-field selection |
 | [squarespace/](squarespace/README.md) | Picture First reader with fidelity HTML, navigation, shop adaptation and source identities |
-| `folder/` | Artist-owned file imports |
 | `cms_site/` | Another site already in FaberMax, read (never changed) for copying into a new Picture First site |
-| [apply/](apply/README.md) | Folder, starter and outline mapping, Picture First source-led mapping and shared validated writer |
+| [apply/](apply/README.md) | Picture First source-led mapping and shared validated writer |
 | `apply/prepared.py` | Read-only upload/page preparation, reserved identities and their persistence |
 | `apply/descriptions.py` | Source-priority picture descriptions and page/part review advice |
 | `apply/text_chunks.py` | Paragraph-first plain splitting with indivisible link tokens, named unsplittable errors and adjacent picture spill; retained legacy rich-text utility |
@@ -103,7 +102,7 @@ validated settings/header services; unrelated settings are not normalized or ove
 `--look-only --from <url>` or `--look-only --saved <run>` reads only home/own CSS on an existing
 site. It previews unless `--apply`; content/destructive flags are refused. Historical design values do not prevent a look preview. A minimal saved source needs source_url metadata, home HTML and required own
 sheets. Missing saved resources refuse without network fallback or settings changes. No page,
-media, redirect, menu, SEO, organizer or whole-site gate work runs in look-only mode.
+media, redirect, menu, SEO or whole-site gate work runs in look-only mode.
 
 Focused evidence: tests/utils/scripts/test_import_squarespace_look.py and
 test_import_squarespace_look_compat.py, the shop tests and visibility tests. The look compatibility
@@ -161,7 +160,7 @@ python backend/app/utils/scripts/import_squarespace.py --site demo --saved /path
 python backend/app/utils/scripts/import_squarespace.py --site demo --saved /path/to/run --apply
 ```
 
-Exactly one of `--from`, `--folder`, and `--saved` is accepted. Saved mode uses
+Exactly one of `--from`, `--saved` and `--copy-site` is accepted. Saved mode uses
 `plan.json` only to discover `source_url`, falling back to a raw sitemap header.
 Raw pages are reread through the normal reader and mapping; the new plan is
 written to a new run workspace. The saved folder is never updated.
@@ -177,11 +176,11 @@ unlisted address. Missing or unsafe indexed files fail without replacement.
 Saved apply acquires every final-spec image/document before clearing, replacing,
 writing pages/files, redirects or design. It reports all failures and leaves the
 site unchanged. Successful bytes are cached for the writer, with limits checked
-on each call. Folder imports retain their separate file-acquisition workflow. Live and saved Squarespace imports both preflight assets and derive the source look; the saved route uses saved HTML and stylesheets.
+on each call. Live and saved Squarespace imports both preflight assets and derive the source look; the saved route uses saved HTML and stylesheets.
 
 ## Picture First pages
 
-Every live or saved Squarespace source uses the Picture First mapper. It wins over starters and optional outlines; no provider is called and no starter pages or dressing are injected. Preview uses a detached default configuration if this tenant has not yet saved settings. Folder inputs still use the folder reader and recipe planner; generated landing pages use photos and a site link.
+Every live or saved Squarespace source uses the Picture First mapper; no provider is called and no starter pages or dressing are injected. Preview uses a detached default configuration if this tenant has not yet saved settings.
 
 Source Home photos, galleries (including empty ones), content, documents and contact
 use only the existing drawable write fields and normal CMS validation. Content keeps
@@ -288,8 +287,7 @@ FAS's post-commit responsibility; missing external Git metadata prevents a local
 Picture First live/saved imports carry source SEO through the plan and spec. Before drawing,
 prepare_seo builds factual bounded page titles/descriptions, reserves surviving titles and
 proposes site defaults. The checked snapshot and saved SEO agree; previews and failed gates
-leave defaults, metadata and review marks unchanged. Classic, folder and starter mappings
-retain their existing behavior. Preview/apply print page and retained-source SEO counts.
+leave defaults, metadata and review marks unchanged. Preview/apply print page and retained-source SEO counts.
 
 Imported pages are marked for review only after the gate succeeds. A successful admin save
 clears the private flag only for an actual SEO title/description change or seo_checked: true.

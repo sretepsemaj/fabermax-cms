@@ -22,6 +22,7 @@ from tests.support.payloads.cms_pages import (
     create_page,
     page_content,
     page_payload,
+    sent_parts,
 )
 
 
@@ -42,7 +43,8 @@ def test_create_page_returns_201_with_page(admin_client: TestClient) -> None:
     page = assert_page_data(body["data"])
     for key, expected in payload.items():
         if key == "content":
-            expected = {**expected, "show_page_header": True}
+            assert sent_parts(page[key]) == sent_parts({**expected, "show_page_header": True})
+            continue
         assert page[key] == expected, key
 
 
@@ -96,8 +98,10 @@ def test_create_page_accepts_every_listed_template(
     assert_api_success(res, resource=RESOURCE, action="create", status_code=201)
 
 
-def test_create_page_with_unknown_template_returns_422(admin_client: TestClient) -> None:
-    res = admin_client.post(URL, json=page_payload("/about", template="not-a-template"))
+# DES-ONE-5: the unchecked `custom` template is gone like any unknown one.
+@pytest.mark.parametrize("template", ["not-a-template", "custom"])
+def test_create_page_with_unknown_template_returns_422(admin_client: TestClient, template: str) -> None:
+    res = admin_client.post(URL, json=page_payload("/about", template=template))
 
     body = assert_api_error(
         res, resource=RESOURCE, action="create", code="VALIDATION_ERROR", status_code=422
@@ -215,11 +219,11 @@ def test_create_page_stores_valid_content_unchanged(
     page = create_page(admin_client, {**page_payload("/page", template=template), "content": content})
 
     expected = {**content, "show_page_header": True} if template in {"content", "contact"} else content
-    if template == 'home':
-        # Built-in slots also carry server-compiled layout metadata.
-        assert page['content']['sections'][0]['content']['values'] == content['sections'][0]['content']['values']
-    else:
+    if template == "media":
         assert page["content"] == expected
+    else:
+        # Built-in slots also carry server-compiled layout metadata.
+        assert sent_parts(page["content"]) == sent_parts(expected)
 
 
 def test_create_page_rejects_misspelled_field(admin_client: TestClient) -> None:

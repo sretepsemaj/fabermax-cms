@@ -2,7 +2,7 @@
   "content": {
     "schema": "page.sections.v1", "show_page_header": false,
     "sections": [
-      {"id":"words", "type":"rich_text", "layout":"rich_text.default", "content":{"heading":"Garden", "body":"Summer notes"}},
+      {"id":"words", "type":"slot_section", "layout":"slot_section.text", "content":{"source":"<section></section>", "css":"", "slots":[{"name":"title","kind":"text"},{"name":"body","kind":"rich_text"}], "values":{"title":"Garden", "body":"Summer notes"}}},
       {"id":"grid", "type":"thumbnail_grid", "layout":"thumbnail_grid.grid", "settings":{"anchor":"archived", "variant":"original"},
        "content":{"heading":" Prints ", "body":"A\nsecond line", "thumbnail_shape":"wide", "thumbnails":[
          {"image":{"source":"path", "path":"/media/garden.webp", "thumb_path":"/media/thumb.webp", "alt":"Garden at dusk"},
@@ -12,7 +12,7 @@
   "contact": {
     "schema":"page.sections.v1", "show_page_header": false,
     "sections":[
-      {"id":"intro", "type":"contact_intro", "layout":"contact_intro.center", "content":{"heading":"Contact", "body":"Write to us"}},
+      {"id":"intro", "type":"slot_section", "layout":"slot_section.text", "content":{"source":"<section></section>", "css":"", "slots":[{"name":"title","kind":"text"},{"name":"body","kind":"rich_text"}], "values":{"title":"Contact", "body":"Write to us"}}},
       {"id":"form", "type":"contact_form_block", "layout":"contact_form_block.left", "settings":{"anchor":"archived", "variant":"original"},
        "content":{"heading":"Send mail", "body":"  Ask about prints\n", "submit_label":"  Send  "}}
     ]

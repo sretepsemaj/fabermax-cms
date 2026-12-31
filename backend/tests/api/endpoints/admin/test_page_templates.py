@@ -108,32 +108,19 @@ def test_get_page_template_returns_content_schema_of_its_model(
     assert template["content_schema"] == model.model_json_schema(by_alias=True)
 
 
-def test_custom_page_template_schema_accepts_any_object(admin_client: TestClient) -> None:
-    res = admin_client.get(f"{URL}/custom")
-
-    schema = assert_api_success(res, resource=RESOURCE, action="get")["data"]["template"][
-        "content_schema"
-    ]
-    assert schema["type"] == "object"
-    assert schema["additionalProperties"] is True
+def test_custom_page_template_is_gone(admin_client: TestClient) -> None:
+    # DES-ONE-5: there is no unchecked template to fetch.
+    assert admin_client.get(f"{URL}/custom").status_code == 404
 
 
-@pytest.mark.parametrize(
-    ("value", "section_types"),
-    [
-        # Every sectioned page also takes a slot section (a layout with slots).
-        ("home", {"hero", "image_link_text", "slot_section"}),
-        ("contact", {"contact_intro", "contact_details", "contact_form_block", "slot_section"}),
-        ("content", {"content_hero", "rich_text", "image_link_text", "thumbnail_grid", "slot_section"}),
-    ],
-)
-def test_section_template_schema_lists_only_its_section_types(
-    admin_client: TestClient, value: str, section_types: set[str]
-) -> None:
+@pytest.mark.parametrize("value", ["home", "contact", "content"])
+def test_section_template_schema_takes_only_slot_sections(admin_client: TestClient, value: str) -> None:
+    # DES-ONE-5: every section page holds slot sections only.
     res = admin_client.get(f"{URL}/{value}")
 
     schema = assert_api_success(res, resource=RESOURCE, action="get")["data"]["template"][
         "content_schema"
     ]
-    mapping = schema["properties"]["sections"]["items"]["discriminator"]["mapping"]
-    assert set(mapping) == section_types
+    items = schema["properties"]["sections"]["items"]
+    assert items == {"$ref": "#/$defs/SlotSection"}
+    assert schema["$defs"]["SlotSection"]["properties"]["type"]["const"] == "slot_section"

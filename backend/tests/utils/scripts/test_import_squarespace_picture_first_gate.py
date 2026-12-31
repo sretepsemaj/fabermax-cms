@@ -74,7 +74,7 @@ def test_real_gate_saves_the_checked_snapshot_and_reuses_acquisition(db, tmp_pat
             assert media[key] == getattr(row, key)
     pages = {p.path: p for p in db.scalars(select(CmsPage).where(CmsPage.site_id == site.id))}
     assert set(pages) == {p["path"] for p in seen[0]["pages"]["items"]}
-    assert seen[0]["site"]["site_config"]["identity"]["page_design"] == "picture_first"
+    assert "page_design" not in seen[0]["site"]["site_config"]["identity"]  # DES-ONE-5
     if source_before is not None:
         assert snapshot(tmp_path / "source") == source_before
     else:
@@ -101,7 +101,7 @@ def test_all_bad_pages_and_lost_paragraphs_refuse_before_apply_fresh_replace_and
         return spec
 
     monkeypatch.setattr(cli, "build_picture_first_spec", broken)
-    for name in ("clear_site_content_db", "apply_spec", "save_redirects", "stage_design_db"):
+    for name in ("clear_site_content_db", "apply_spec"):
         monkeypatch.setattr(cli, name, lambda *a, **kw: pytest.fail("destructive command ran before check"))
     actual = checker.subprocess.run
     calls = []

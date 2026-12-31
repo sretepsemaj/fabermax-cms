@@ -126,31 +126,26 @@ def test_empty_undrawn_values_and_media_defaults(db, operator_client):
 
 def test_typed_conditional_fields_and_shadowed_home(db, operator_client):
     design(db)
+    # DES-ONE-5: an older section type is refused with or without its picture.
     hero = {"id": "hero", "type": "content_hero", "layout": "content_hero.centered", "content": {"headline": "Words", "body": "Body", "eyebrow": "Label"}}
     assert operator_client.post(URL, json=payload("content", hero)).status_code == 422
     hero["content"]["image"] = PHOTO
-    assert operator_client.post(URL, json=payload("content", hero)).status_code == 201
+    assert operator_client.post(URL, json=payload("content", hero)).status_code == 422
     for layout, values in [("gallery_strip", {"photos": [{"photo": PHOTO}]}), ("call_to_action", {"action": LINK})]:
         assert operator_client.post(URL, json=payload("home", slot(layout, values), slot(layout, values, "second"))).status_code == 422
     assert operator_client.post(URL, json=payload("home", slot("gallery_strip", {"photos": [{"photo": PHOTO}] * 13}))).status_code == 422
 
 
 @pytest.mark.parametrize("template", ["content", "contact", "home"])
-def test_saved_typed_section_round_trip(db, admin_client, template):
-    """DES-ORG-4: the owner's PATCH may keep a stored grid, form or hero, not edit it."""
+def test_saved_older_sections_cannot_be_saved_again(db, admin_client, template):
+    """DES-ONE-5: a page stored with an older grid, form or hero is refused on save and kept as it was."""
     pages = ROOT / "frontend/tests/admin/pages/admin/legacy-pages.json"
     content = json.loads(pages.read_bytes())[template]
     row = seed_page_row(db, "/" if template == "home" else "/words", template=template, content_json=deepcopy(content))
     url = f"{URL}/{row.id}"
-    if template != "home":
-        content["sections"][0]["content"]["body"] = "Changed only these words"
-    response = admin_client.patch(url, json={"content": content})
-    assert response.status_code == 200, response.text
-    assert admin_client.get(url).json()["data"]["page"]["content"] == content
-    changed = deepcopy(content)
-    changed["sections"][-1]["content"]["body"] = "An undrawn edit"
-    assert admin_client.patch(url, json={"content": changed}).status_code == 422
-    assert admin_client.get(url).json()["data"]["page"]["content"] == content
+    before = admin_client.get(url).json()["data"]["page"]["content"]
+    assert admin_client.patch(url, json={"content": content}).status_code == 422
+    assert admin_client.get(url).json()["data"]["page"]["content"] == before
 
 
 def test_legacy_mary_occurrences_reorder_remove_edit_and_security(db, operator_client):

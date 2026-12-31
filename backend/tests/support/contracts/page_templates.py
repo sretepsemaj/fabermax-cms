@@ -4,7 +4,7 @@ from typing import Any
 
 TEMPLATE_KEYS = {"value", "label", "description", "content_schema"}
 
-TEMPLATE_VALUES = {"home", "contact", "content", "media", "custom"}
+TEMPLATE_VALUES = {"home", "contact", "content", "media"}
 SECTION_TEMPLATES = {"home", "contact", "content"}
 
 PAGE_SECTIONS_SCHEMA = "page.sections.v1"

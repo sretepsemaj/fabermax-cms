@@ -188,7 +188,7 @@ for FAS; these focused and independent results do not claim a whole-suite/fronte
 Written: services/site_import/test_picture_first.py adds alias equivalence with
 unsupported blocks and gallery-description omission/ordered-word checks.
 utils/scripts/test_import_squarespace_picture_first_findings.py adds real live/saved
-CLI persistence with --starter, alias redirects, reports for both alias addresses,
+CLI persistence, alias redirects, reports for both alias addresses,
 and gallery-item video/iframe/form reports in preview/apply summaries and JSON.
 The additive picture-first-unsupported.html fixture and focused helper preserve
 existing fixture meanings. Network remains denied; databases and assets are temporary.

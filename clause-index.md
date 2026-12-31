@@ -51,7 +51,7 @@ or an area to go to its rules below.
 |                             | [Header, footer and menu](#header-footer-and-menu)            | 7 | 7 | 0  | 0 |
 |                             | [The admin](#the-admin)                                       | 4 | 4 | 0  | 0 |
 |                             | [Story card](#story-card)                                     | 5 | 5 | 0  | 0 |
-|                             | [Picture First only](#picture-first-only)                     | 4 | 4 | 0  | 0 |
+|                             | [Picture First only](#picture-first-only)                     | 7 | 4 | 3  | 0 |
 |                             | [Where things live](#where-things-live)                       | 6 | 6 | 0  | 0 |
 
 ## Every clause
@@ -79,7 +79,7 @@ Written in [site-import.md, Saved copy](backend/app/services/site_import/site-im
 
 | Clause | Hash | Status | Summary | Code |
 |---|---|---|---|---|
-| <a id="imp-sav-1"></a>[IMP-SAV-1](backend/app/services/site_import/site-import.md#imp-sav-1) | `4fbc8f9d184a` | Planned | A site can be imported from the copy an earlier import saved. | — |
+| <a id="imp-sav-1"></a>[IMP-SAV-1](backend/app/services/site_import/site-import.md#imp-sav-1) | `56f2d6f40f95` | Planned | A site can be imported from the copy an earlier import saved. | — |
 
 History, newest first:
 
@@ -783,6 +783,9 @@ Written in [designs.md, Picture First only](frontend/src/site/designs.md#picture
 | <a id="des-one-2"></a>[DES-ONE-2](frontend/src/site/designs.md#des-one-2) | `a3d19e67e4cd` | Current | The admin offers only what Picture First draws. | — |
 | <a id="des-one-3"></a>[DES-ONE-3](frontend/src/site/designs.md#des-one-3) | `973fcc949608` | Current | Only the Picture First visitor implementation remains. | — |
 | <a id="des-one-4"></a>[DES-ONE-4](frontend/src/site/designs.md#des-one-4) | `67f310b1ff81` | Current | The rules describe only Picture First. | — |
+| <a id="des-one-5"></a>[DES-ONE-5](frontend/src/site/designs.md#des-one-5) | `3e2da1e388a2` | Planned | The backend saves only what Picture First draws. | — |
+| <a id="des-one-6"></a>[DES-ONE-6](frontend/src/site/designs.md#des-one-6) | `4209231a5858` | Planned | Only the Picture First builders remain. | — |
+| <a id="des-one-7"></a>[DES-ONE-7](frontend/src/site/designs.md#des-one-7) | `0d4a4d7e0c13` | Planned | The section library holds only layouts Picture First draws. | — |
 
 History, newest first:
 
