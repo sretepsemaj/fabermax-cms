@@ -22,6 +22,8 @@ HEADER_NAV_KEYS = {
     "link_spacing",
     "show_bottom_border",
     "border_thickness",
+    "extra_link_label",
+    "extra_link_href",
     "updated_at",
 }
 HEADER_NAV_BOOL_KEYS = {"sticky", "show_site_name_with_logo", "show_bottom_border"}
@@ -41,6 +43,8 @@ HEADER_NAV_STR_KEYS = {
     "nav_letter_spacing",
     "link_spacing",
     "border_thickness",
+    "extra_link_label",
+    "extra_link_href",
     "updated_at",
 }
 

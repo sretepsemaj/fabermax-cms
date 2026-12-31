@@ -22,6 +22,8 @@ HEADER_NAV_UPDATE: dict[str, Any] = {
     "link_spacing": "wide",
     "show_bottom_border": False,
     "border_thickness": "thick",
+    "extra_link_label": "Log in",
+    "extra_link_href": "/login",
 }
 
 # Fields that accept only a fixed set of string values.

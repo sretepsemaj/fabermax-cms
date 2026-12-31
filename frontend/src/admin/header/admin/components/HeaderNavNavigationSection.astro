@@ -2,6 +2,7 @@
 import AdminSection from '../../../../components/admin/layout/Section.astro';
 import AdminField from '../../../../components/admin/fields/Field.astro';
 import AdminSelect from '../../../../components/admin/fields/Select.astro';
+import AdminInput from '../../../../components/admin/fields/Input.astro';
 
 import type { HeaderNavSettings } from '../../core/types';
 import {
@@ -84,6 +85,16 @@ const summary = [
 						</option>
 					))}
 				</AdminSelect>
+			</AdminField>
+		</div>
+
+		<!-- DES-HDR-3: one link of the site's own after the menu's pages; leave both empty for none. -->
+		<div class="grid gap-4 sm:grid-cols-2">
+			<AdminField label={t('admin.header_nav.navigation.extra_link_label', 'Extra link: words')} forId="extra_link_label">
+				<AdminInput id="extra_link_label" name="extra_link_label" value={headerNav.extra_link_label} placeholder={t('admin.header_nav.navigation.extra_link_label_placeholder', 'Log in')} />
+			</AdminField>
+			<AdminField label={t('admin.header_nav.navigation.extra_link_href', 'Extra link: address')} forId="extra_link_href">
+				<AdminInput id="extra_link_href" name="extra_link_href" value={headerNav.extra_link_href} placeholder={t('admin.header_nav.navigation.extra_link_href_placeholder', '/login or https://…')} />
 			</AdminField>
 		</div>
 	</div>

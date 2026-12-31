@@ -1,9 +1,10 @@
 from __future__ import annotations
 
+import re
 from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, model_validator
 
 from app.schemas._read import StoredChoicesFallback
 from app.schemas.site_shell import BorderThickness, ContentWidth, TextDirection
@@ -115,10 +116,31 @@ class HeaderNavBase(BaseModel):
     show_bottom_border: bool = True
     border_thickness: BorderThickness = "thin"
 
+    # One extra link after the menu's pages; both empty means none (DES-HDR-3).
+    extra_link_label: str = ""
+    extra_link_href: str = ""
+
+
+_EXTRA_LINK_HREF = re.compile(r"(?:/\S*|https?://[^\s/]\S*|mailto:\S+)")
+
 
 class HeaderNavReplace(HeaderNavBase):
     # Request body: an unknown or misspelled field is a 422, never silently dropped.
     model_config = ConfigDict(extra="forbid")
+
+    @model_validator(mode="after")
+    def extra_link_is_whole(self) -> HeaderNavReplace:
+        """A label and an address together, or neither. @clause DES-HDR-3"""
+        self.extra_link_label = self.extra_link_label.strip()
+        self.extra_link_href = self.extra_link_href.strip()
+        label, href = self.extra_link_label, self.extra_link_href
+        if bool(label) != bool(href):
+            raise ValueError("the extra header link needs both a label and an address")
+        if len(label) > 40:
+            raise ValueError("the extra header link's label must be at most 40 characters")
+        if href and (len(href) > 500 or href.startswith("//") or not _EXTRA_LINK_HREF.fullmatch(href)):
+            raise ValueError("the extra header link must be a site path such as /login or an http(s) or mailto address")
+        return self
 
 
 class HeaderNavRead(HeaderNavBase, StoredChoicesFallback):

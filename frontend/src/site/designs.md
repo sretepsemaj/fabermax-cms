@@ -41,7 +41,7 @@ every site (DES-ONE-1); ordinary visitor recovery is governed by DES-ALL-1.
 | [Each site's own look](#each-sites-own-look) | DES-LOOK-1, DES-LOOK-2, DES-LOOK-3 | 3 Current |
 | [Every setting honoured](#every-setting-honoured) | DES-SET-3, DES-SET-4 | 2 Current |
 | [Parts](#parts) | DES-PRT-1, DES-PRT-2 | 2 Current |
-| [Header, footer and menu](#header-footer-and-menu) | DES-HDR-2, DES-FTR-1, DES-FTR-2, DES-FTR-3, DES-MNU-1, DES-MNU-2, DES-HOM-3, DES-KEEP-1 | 7 Current, 1 Superseded |
+| [Header, footer and menu](#header-footer-and-menu) | DES-HDR-2, DES-HDR-3, DES-FTR-1, DES-FTR-2, DES-FTR-3, DES-MNU-1, DES-MNU-2, DES-HOM-3, DES-KEEP-1 | 8 Current, 1 Superseded |
 | [The admin](#the-admin) | DES-ADM-1, DES-ADM-2, DES-ADM-3, DES-ADM-4 | 4 Current |
 | [Story card](#story-card) | DES-CRD-1, DES-CRD-2, DES-CRD-3, DES-CRD-4, DES-CRD-5 | 5 Current |
 | [Picture First only](#picture-first-only) | DES-ONE-1, DES-ONE-2, DES-ONE-3, DES-ONE-4, DES-ONE-5, DES-ONE-6, DES-ONE-7 | 4 Current, 3 Planned |
@@ -957,6 +957,7 @@ The site's presentation controls MUST correspond to these settings. Conditional 
 | Header | `layout_preset`, `sticky`, `header_height`, `content_width`, `text_direction` | Arrangement, scroll behavior, dimensions and direction; links fold into Menu when space is short. |
 | Header | `show_site_name_with_logo`, `brand_gap`, `brand_max_logo_height`, `brand_font_size`, `brand_font_weight`, `brand_letter_spacing` | Logo and written name arrangement and lettering. |
 | Header | `nav_font_size`, `nav_font_weight`, `nav_text_transform`, `nav_letter_spacing`, `link_spacing`, `show_bottom_border`, `border_thickness` | Menu lettering, spacing and header rule. |
+| Header | `extra_link_label`, `extra_link_href` | One extra link after the menu's pages (DES-HDR-3). |
 | Footer | `enabled`, `layout_preset`, `content_width`, `text_direction`, `show_top_border`, `border_thickness` | Visibility, arrangement, width, direction and rule, including Home (DES-FTR-3). |
 | Footer | `show_site_name`, `show_logo`, `brand_layout`, `logo_max_height` | Identity in the full footer. |
 | Footer | `show_page_links`, `show_custom_links`, `link_layout`, `content.custom_links`, `show_social_links`, `content.social_links` | Page, custom and social destinations; link arrangement. |
@@ -1029,6 +1030,21 @@ its own look.
 *Why:* the operator changed the header in the admin and the site did not change.
 
 Status: Current · Implemented by: `frontend/src/site/parts/header/index.ts` `measuredHeader`, `sharedHeader`, `homeHeader`; `frontend/src/site/parts/header/settings.ts` `applyHeaderStyles`; frontend/src/admin/pages/public/pictureFirst.ts (pictureFirstResponse); frontend/src/admin/publish/pictureFirst.ts (drawPictureFirstExport) · Spans: `frontend/src/admin/header`, `frontend/src/admin/pages/public`, `frontend/src/admin/publish` · Verified by: `frontend/tests/site/parts/header-menu.test.mjs` (five screens, motion, both script preferences, short-screen height override, native menus and grid switch); `frontend/tests/admin/pages/public/pictureFirst.test.ts` (real adapter, guards and snapshot path); `frontend/tests/site/parts/parts-documents.test.mjs` (every page family and export).
+
+### DES-HDR-3
+
+**The header can end with one link of the site's own.**
+A site's header settings MAY hold one extra link: a label of at most 40 characters and an address
+that is a site path (such as `/login`) or a full `https://`, `http://` or `mailto:` address. When
+both are set, every header that shows the menu MUST show it after the menu's pages, drawn and
+folded like a menu link (DES-HDR-1, DES-MNU-1), in published sites too. The admin's Header screen MUST
+let the owner set and clear it, and saving the header MUST keep it. A site without one MUST draw
+exactly as before.
+
+*Why:* FaberMax's own site needs a Log in link in its header; the login is an app page, not a site
+page, so the menu of pages can never show it.
+
+Status: Current · Implemented by: `frontend/src/site/parts/menu/header-menu.ts` `headerExtraLink`; `frontend/src/site/read/cms.ts` `fromCms`; backend/app/schemas/header_nav.py (HeaderNavReplace.extra_link_is_whole); backend/app/services/header_nav/commands.py (replace_header_nav); backend/app/db/migrations/versions/20261231_0022_header_extra_link.py; frontend/src/admin/header/admin/components/HeaderNavNavigationSection.astro; frontend/src/admin/header/admin/forms/headerNavForm.ts; backend/app/utils/scripts/apply_site_content.py (header and footer); ops/sites/fabermax.json · Spans: `frontend/src/admin/header`, `backend/app/schemas`, `backend/app/services/header_nav`, `backend/app/db`, `backend/app/utils/scripts`, `ops/sites` · Verified by: `frontend/tests/site/header-extra-link.test.ts` (Log in after the pages in both header menus and in the footer on every FaberMax page; no whole link draws exactly as before); backend/tests/api/endpoints/admin/test_header_extra_link.py (saved trimmed, cleared, incomplete and unsafe links refused without change); backend/tests/utils/scripts/test_apply_site_content.py (the live file sets the own look, login palette and both links; choices merge onto saved settings); `frontend/tests/site/mary-fingerprint.test.mjs` (Mary unchanged).
 
 ### DES-FTR-1
 

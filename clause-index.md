@@ -48,7 +48,7 @@ or an area to go to its rules below.
 |                             | [Each site's own look](#each-sites-own-look)                  | 3 | 3 | 0  | 0 |
 |                             | [Every setting honoured](#every-setting-honoured)             | 2 | 2 | 0  | 0 |
 |                             | [Parts](#parts)                                               | 2 | 2 | 0  | 0 |
-|                             | [Header, footer and menu](#header-footer-and-menu)            | 7 | 7 | 0  | 0 |
+|                             | [Header, footer and menu](#header-footer-and-menu)            | 8 | 8 | 0  | 0 |
 |                             | [The admin](#the-admin)                                       | 4 | 4 | 0  | 0 |
 |                             | [Story card](#story-card)                                     | 5 | 5 | 0  | 0 |
 |                             | [Picture First only](#picture-first-only)                     | 7 | 4 | 3  | 0 |
@@ -664,7 +664,7 @@ Written in [designs.md, Every setting honoured](frontend/src/site/designs.md#eve
 
 | Clause | Hash | Status | Summary | Code |
 |---|---|---|---|---|
-| <a id="des-set-3"></a>[DES-SET-3](frontend/src/site/designs.md#des-set-3) | `7cb87688601b` | Current | The settings inventory describes what owners can change. | — |
+| <a id="des-set-3"></a>[DES-SET-3](frontend/src/site/designs.md#des-set-3) | `309ca99144ee` | Current | The settings inventory describes what owners can change. | — |
 | <a id="des-set-4"></a>[DES-SET-4](frontend/src/site/designs.md#des-set-4) | `90232f29b4d3` | Current | The admin never promises what the site's design does not do. | [sectionDraws](frontend/src/site/draws.ts) |
 
 History, newest first:
@@ -696,6 +696,7 @@ Written in [designs.md, Header, footer and menu](frontend/src/site/designs.md#he
 | Clause | Hash | Status | Summary | Code |
 |---|---|---|---|---|
 | <a id="des-hdr-2"></a>[DES-HDR-2](frontend/src/site/designs.md#des-hdr-2) | `871f9d9e5f4d` | Current | The header follows every header setting. | [measuredHeader](frontend/src/site/parts/header/index.ts), [sharedHeader](frontend/src/site/parts/header/index.ts), [homeHeader](frontend/src/site/parts/header/index.ts), [applyHeaderStyles](frontend/src/site/parts/header/settings.ts) |
+| <a id="des-hdr-3"></a>[DES-HDR-3](frontend/src/site/designs.md#des-hdr-3) | `fce4eaf63ef7` | Current | The header can end with one link of the site's own. | [headerExtraLink](frontend/src/site/parts/menu/header-menu.ts), [fromCms](frontend/src/site/read/cms.ts) |
 | <a id="des-ftr-1"></a>[DES-FTR-1](frontend/src/site/designs.md#des-ftr-1) | `51ddaf1699e6` | Current | The footer follows every footer setting. | [sharedFooter](frontend/src/site/parts/footer/index.ts), [footerStyles](frontend/src/site/parts/footer/index.ts), [configuredStyles](frontend/src/site/parts/footer/configured-styles.ts) |
 | <a id="des-ftr-2"></a>[DES-FTR-2](frontend/src/site/designs.md#des-ftr-2) | `617c5646a8dd` | Superseded by DES-FTR-3 | — | — |
 | <a id="des-ftr-3"></a>[DES-FTR-3](frontend/src/site/designs.md#des-ftr-3) | `6d694f973160` | Current | Home has the same footer as every other page. | [sharedFooter](frontend/src/site/parts/footer/index.ts), [homeRowSpace](frontend/src/site/parts/footer/index.ts), [rowSpace](frontend/src/site/parts/footer/styles.ts), [renderHome](frontend/src/site/page-kinds/home/index.ts), [renderOwnHome](frontend/src/site/page-kinds/home/own.ts), [renderDoorways](frontend/src/site/page-kinds/home/doors.ts) |

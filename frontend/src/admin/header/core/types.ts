@@ -50,6 +50,10 @@ export type HeaderNavSettings = {
 	show_bottom_border: boolean;
 	border_thickness: HeaderNavBorderThickness;
 
+	/** One extra link after the menu's pages; both empty means none. @clause DES-HDR-3 */
+	extra_link_label: string;
+	extra_link_href: string;
+
 	updated_at?: string;
 };
 

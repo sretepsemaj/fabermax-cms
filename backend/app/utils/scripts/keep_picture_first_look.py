@@ -40,7 +40,9 @@ def preserve(slug: str, apply: bool) -> None:
         target = HeaderNavReplace(layout_preset="picture-first", sticky=False)
         header_kept = old.layout_preset == "picture-first"
         plan: list[tuple[HeaderNavSettings | CmsPage | FooterSettings, str, str, object]] = [] if header_kept else [
+            # The site's own extra link is not part of the look (DES-HDR-3).
             (header, "header", k, v) for k, v in target.model_dump().items()
+            if k not in {"extra_link_label", "extra_link_href"}
         ]
         if not header_kept and identity.get("look") == "own":
             if old.layout_preset in {"stacked-centered", "logo-site-center-links-below-center"}:

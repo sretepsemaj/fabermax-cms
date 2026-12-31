@@ -27,6 +27,9 @@ export type HeaderNavReplacePayload = {
 
 	show_bottom_border: boolean;
 	border_thickness: 'none' | 'thin' | 'medium' | 'thick';
+
+	extra_link_label: string;
+	extra_link_href: string;
 };
 
 function parseBool(form: FormData, name: string): boolean {
@@ -163,5 +166,9 @@ export function parseHeaderNavSettingsForm(form: FormData): HeaderNavReplacePayl
 
 		show_bottom_border: parseBool(form, 'show_bottom_border'),
 		border_thickness,
+
+		// DES-HDR-3: the backend checks that both are given, or neither.
+		extra_link_label: readTrimmed(form, 'extra_link_label'),
+		extra_link_href: readTrimmed(form, 'extra_link_href'),
 	};
 }

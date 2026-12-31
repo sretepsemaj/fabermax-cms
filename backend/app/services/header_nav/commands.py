@@ -57,6 +57,9 @@ def replace_header_nav(
     settings.show_bottom_border = payload.show_bottom_border
     settings.border_thickness = payload.border_thickness
 
+    settings.extra_link_label = payload.extra_link_label
+    settings.extra_link_href = payload.extra_link_href
+
     db.add(settings)
     db.commit() if commit else db.flush()
     db.refresh(settings)

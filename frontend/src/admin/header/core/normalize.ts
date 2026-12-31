@@ -151,6 +151,9 @@ export function normalizeHeaderNavSettings(input: unknown): HeaderNavSettings {
 		show_bottom_border: asBoolean(data.show_bottom_border, true),
 		border_thickness: asBorderThickness(data.border_thickness),
 
+		extra_link_label: typeof data.extra_link_label === 'string' ? data.extra_link_label : '',
+		extra_link_href: typeof data.extra_link_href === 'string' ? data.extra_link_href : '',
+
 		updated_at: nullableString(data.updated_at) ?? undefined,
 	};
 }
