@@ -50,9 +50,14 @@ export const doorsPosition = (settings: unknown): DoorsPosition | undefined => {
 };
 // Added only when a position is chosen, so Same as site draws byte for byte as before. Where the
 // doors fill the first screen (phones) there is no free space and nothing moves.
+// Centre: the hidden footer-links row under the doors (homeRowSpace) keeps the footer below the
+// first screen but would push centred doors up by half its height. A second hidden copy above the
+// doors grows into free space only up to that row's own height (and to nothing on a phone), so the
+// doors sit with equal space above their pictures and below their buttons.
 const positionCss = `
 .h-doors-centre, .h-doors-low { display: flex; flex-direction: column; }
 .h-doors-centre > .h-door-list { margin-block: auto; }
+.h-doors-centre > .h-doors-lift { flex: 1 1 0; min-height: 0; max-height: max-content; overflow: hidden; }
 .h-doors-low > .h-door-list { margin-top: auto; }
 `;
 
@@ -72,5 +77,7 @@ export function renderDoorways(site: SkinSite, doors: Door[], options?: PageOpti
 @media (--sideways) { .h-door-list { grid-template-columns: repeat(${doors.length}, minmax(0, 1fr)); align-items: start; } }
 ` + (position ? positionCss : ''));
   const items = doors.map(d => `<article class="h-door"><a href="${escape(d.href)}"><img src="${escape(d.src)}" alt="${escape(d.alt)}" width="${d.width}" height="${d.height}"></a><h2><a href="${escape(d.href)}">${escape(d.title)}</a></h2><p class="g-ask"><a href="${escape(d.href)}">${escape(d.label)}</a></p></article>`).join('');
-  return pageContext(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escape(site.name)}</title><style>${css}</style></head><body class="g-body"><div class="h-page h-doors${position ? ` h-doors-${position}` : ''}">${homeHeader(site)}<main class="h-door-list">${items}</main>${homeRowSpace(site)}</div>${sharedFooter(site)}</body></html>`, options);
+  const rowSpace = homeRowSpace(site);
+  const lift = position === 'centre' && rowSpace ? `<div class="h-doors-lift" aria-hidden="true">${rowSpace}</div>` : '';
+  return pageContext(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escape(site.name)}</title><style>${css}</style></head><body class="g-body"><div class="h-page h-doors${position ? ` h-doors-${position}` : ''}">${homeHeader(site)}${lift}<main class="h-door-list">${items}</main>${rowSpace}</div>${sharedFooter(site)}</body></html>`, options);
 }
