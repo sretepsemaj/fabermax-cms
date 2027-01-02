@@ -41,10 +41,25 @@ export function homeDoors(values: unknown, media: MediaPublicItem[], imageUrl: (
   });
 }
 
+/** Where the doors sit below the header; absent is Same as site. */
+export type DoorsPosition = 'centre' | 'low';
+/** @clause DES-CRD-7 */
+export const doorsPosition = (settings: unknown): DoorsPosition | undefined => {
+  const value = object(settings) ? settings.doors_position : undefined;
+  return value === 'centre' || value === 'low' ? value : undefined;
+};
+// Added only when a position is chosen, so Same as site draws byte for byte as before. Where the
+// doors fill the first screen (phones) there is no free space and nothing moves.
+const positionCss = `
+.h-doors-centre, .h-doors-low { display: flex; flex-direction: column; }
+.h-doors-centre > .h-door-list { margin-block: auto; }
+.h-doors-low > .h-door-list { margin-top: auto; }
+`;
+
 /** Isolated static layout, reusing Home chrome without touching its motion or base bytes.
- * @clause DES-FTR-3, DES-HOM-2, DES-HOM-3, DES-PRT-2
+ * @clause DES-CRD-6, DES-CRD-7, DES-FTR-3, DES-HOM-2, DES-HOM-3, DES-PRT-2
  */
-export function renderDoorways(site: SkinSite, doors: Door[], options?: PageOptions): string {
+export function renderDoorways(site: SkinSite, doors: Door[], options?: PageOptions, position?: DoorsPosition): string {
   const css = resolveScreenMedia(screensCss() + pictureFirst.styles.base + pictureFirst.styles.Home + `
 .h-doors { min-height: 100svh; height: auto; }
 .h-door-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; padding: 2rem var(--gx); }
@@ -55,7 +70,7 @@ export function renderDoorways(site: SkinSite, doors: Door[], options?: PageOpti
 .h-door .g-ask a { display: inline-flex; align-items: center; min-height: 44px; }
 @media (--tablet) { .h-door-list { grid-template-columns: repeat(${doors.length}, minmax(0, 1fr)); align-items: start; } }
 @media (--sideways) { .h-door-list { grid-template-columns: repeat(${doors.length}, minmax(0, 1fr)); align-items: start; } }
-`);
+` + (position ? positionCss : ''));
   const items = doors.map(d => `<article class="h-door"><a href="${escape(d.href)}"><img src="${escape(d.src)}" alt="${escape(d.alt)}" width="${d.width}" height="${d.height}"></a><h2><a href="${escape(d.href)}">${escape(d.title)}</a></h2><p class="g-ask"><a href="${escape(d.href)}">${escape(d.label)}</a></p></article>`).join('');
-  return pageContext(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escape(site.name)}</title><style>${css}</style></head><body class="g-body"><div class="h-page h-doors">${homeHeader(site)}<main class="h-door-list">${items}</main>${homeRowSpace(site)}</div>${sharedFooter(site)}</body></html>`, options);
+  return pageContext(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escape(site.name)}</title><style>${css}</style></head><body class="g-body"><div class="h-page h-doors${position ? ` h-doors-${position}` : ''}">${homeHeader(site)}<main class="h-door-list">${items}</main>${homeRowSpace(site)}</div>${sharedFooter(site)}</body></html>`, options);
 }

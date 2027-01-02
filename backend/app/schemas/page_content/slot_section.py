@@ -109,6 +109,9 @@ class SlotSection(SectionBase):
                     raise ValueError(f"{key} must be {' or '.join(choices)}")
         if self.layout == "slot_section.doorways":
             check_doors(self.content.values)
+            # Same as site is absence; only a chosen position is stored. @clause DES-CRD-7
+            if "doors_position" in self.settings and self.settings["doors_position"] not in ("centre", "low"):
+                raise ValueError("doors_position must be centre or low")
         builtin = BUILTIN_LAYOUTS[self.layout]
         variant = self.settings.get("variant")
         self.settings = {name: value for name, value in self.settings.items() if name != "variant"}

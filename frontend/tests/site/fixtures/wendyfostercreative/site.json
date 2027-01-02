@@ -1,0 +1,2094 @@
+{
+ "footer": {
+  "border_thickness": "thin",
+  "brand_layout": "stacked",
+  "content": {
+   "copyright": {
+    "mode": "generated",
+    "text": "© {year} {site_name}"
+   },
+   "custom_links": [],
+   "social_links": [],
+   "tagline": ""
+  },
+  "content_width": "site",
+  "enabled": true,
+  "id": 7,
+  "layout_preset": "brand-links-copyright",
+  "link_layout": "inline",
+  "logo_max_height": "sm",
+  "show_copyright": true,
+  "show_custom_links": false,
+  "show_logo": false,
+  "show_page_links": true,
+  "show_site_name": true,
+  "show_social_links": false,
+  "show_tagline": false,
+  "show_top_border": true,
+  "text_direction": "ltr",
+  "updated_at": "2026-12-30T18:24:50.594805Z"
+ },
+ "header": {
+  "border_thickness": "thin",
+  "brand_font_size": "lg",
+  "brand_font_weight": "medium",
+  "brand_gap": "normal",
+  "brand_letter_spacing": "normal",
+  "brand_max_logo_height": "lg",
+  "content_width": "site",
+  "extra_link_href": "",
+  "extra_link_label": "",
+  "header_height": "tall",
+  "id": 7,
+  "layout_preset": "logo-site-inline-split",
+  "link_spacing": "normal",
+  "nav_font_size": "md",
+  "nav_font_weight": "normal",
+  "nav_letter_spacing": "normal",
+  "nav_text_transform": "none",
+  "show_bottom_border": true,
+  "show_site_name_with_logo": false,
+  "sticky": false,
+  "text_direction": "ltr",
+  "updated_at": "2026-12-30T18:22:47.945461Z"
+ },
+ "media": [
+  {
+   "alt_text": "",
+   "category": "logo",
+   "collection": "branding",
+   "created_at": "2026-12-30T18:22:47.931078+00:00",
+   "description": "",
+   "detail_display_preset": "square",
+   "file_key": "branding-logo-wendy-foster-creative-logo-horizontal-lg-d69aef32234040658e6ed8bd12ad58b3",
+   "file_path": "/media/sites/7ef3d988-d249-41a8-afbd-12455276b1cd/images/logo/webp/branding-logo-wendy-foster-creative-logo-horizontal-lg-d69aef32234040658e6ed8bd12ad58b3.webp",
+   "file_size": 18804,
+   "height": 392,
+   "id": 2420,
+   "is_featured": false,
+   "materials": [],
+   "media_role": "site_logo",
+   "media_type": "image",
+   "mime_type": "image/webp",
+   "price": null,
+   "size": null,
+   "slug": "wendy-foster-creative-logo-horizontal-lg",
+   "sort_order": 0,
+   "tags": [],
+   "thumb_path": "/media/sites/7ef3d988-d249-41a8-afbd-12455276b1cd/images/logo/thumbs/branding-logo-wendy-foster-creative-logo-horizontal-lg-d69aef32234040658e6ed8bd12ad58b3-thumb.webp",
+   "title": "Wendy-Foster-Creative-Logo-Horizontal-LG",
+   "updated_at": "2026-12-30T18:22:47.931082+00:00",
+   "width": 1024
+  },
+  {
+   "alt_text": "Gap Between Sadness and Despair",
+   "category": "hope-dies-last",
+   "collection": "gallery",
+   "created_at": "2026-12-30T18:22:46.499660+00:00",
+   "description": "Size: 16 × 16 inches",
+   "detail_display_preset": "square",
+   "file_key": "gallery-hope-dies-last-gap-between-sadness-and-despair-c74696c5ad4a49e68c3e1e1b8fa10f88",
+   "file_path": "/media/sites/7ef3d988-d249-41a8-afbd-12455276b1cd/images/library/webp/gallery-hope-dies-last-gap-between-sadness-and-despair-c74696c5ad4a49e68c3e1e1b8fa10f88.webp",
+   "file_size": 548808,
+   "height": 1600,
+   "id": 2418,
+   "is_featured": false,
+   "materials": [],
+   "media_role": "media_image",
+   "media_type": "image",
+   "mime_type": "image/webp",
+   "price": null,
+   "size": null,
+   "slug": "gap-between-sadness-and-despair",
+   "sort_order": 0,
+   "tags": [],
+   "thumb_path": "/media/sites/7ef3d988-d249-41a8-afbd-12455276b1cd/images/library/thumbs/gallery-hope-dies-last-gap-between-sadness-and-despair-c74696c5ad4a49e68c3e1e1b8fa10f88-thumb.webp",
+   "title": "Gap Between Sadness and Despair",
+   "updated_at": "2026-12-30T18:22:46.499666+00:00",
+   "width": 1600
+  },
+  {
+   "alt_text": "1954 Miles US/Mexico Border",
+   "category": "king-of-the-road",
+   "collection": "gallery",
+   "created_at": "2026-12-30T18:22:42.555670+00:00",
+   "description": "Size: 42 × 42 inches\n\nMixed media",
+   "detail_display_preset": "square",
+   "file_key": "gallery-king-of-the-road-1954-miles-us-mexico-border-753fe11f17d848f1abb23f7ea6754aba",
+   "file_path": "/media/sites/7ef3d988-d249-41a8-afbd-12455276b1cd/images/library/webp/gallery-king-of-the-road-1954-miles-us-mexico-border-753fe11f17d848f1abb23f7ea6754aba.webp",
+   "file_size": 254024,
+   "height": 1195,
+   "id": 2412,
+   "is_featured": false,
+   "materials": [],
+   "media_role": "media_image",
+   "media_type": "image",
+   "mime_type": "image/webp",
+   "price": null,
+   "size": null,
+   "slug": "1954-miles-us-mexico-border",
+   "sort_order": 0,
+   "tags": [],
+   "thumb_path": "/media/sites/7ef3d988-d249-41a8-afbd-12455276b1cd/images/library/thumbs/gallery-king-of-the-road-1954-miles-us-mexico-border-753fe11f17d848f1abb23f7ea6754aba-thumb.webp",
+   "title": "1954 Miles US/Mexico Border",
+   "updated_at": "2026-12-30T18:22:42.555675+00:00",
+   "width": 1200
+  },
+  {
+   "alt_text": "Bosque",
+   "category": "botanicals",
+   "collection": "gallery",
+   "created_at": "2026-12-30T18:22:35.948728+00:00",
+   "description": "Size: 60 × 30 inches\n\n3 panel Triptych",
+   "detail_display_preset": "square",
+   "file_key": "gallery-botanicals-bosque-5b65145c544b4fd38911a9c1794c34bb",
+   "file_path": "/media/sites/7ef3d988-d249-41a8-afbd-12455276b1cd/images/library/webp/gallery-botanicals-bosque-5b65145c544b4fd38911a9c1794c34bb.webp",
+   "file_size": 155568,
+   "height": 617,
+   "id": 2403,
+   "is_featured": false,
+   "materials": [],
+   "media_role": "media_image",
+   "media_type": "image",
+   "mime_type": "image/webp",
+   "price": null,
+   "size": null,
+   "slug": "bosque",
+   "sort_order": 0,
+   "tags": [],
+   "thumb_path": "/media/sites/7ef3d988-d249-41a8-afbd-12455276b1cd/images/library/thumbs/gallery-botanicals-bosque-5b65145c544b4fd38911a9c1794c34bb-thumb.webp",
+   "title": "Bosque",
+   "updated_at": "2026-12-30T18:22:35.948733+00:00",
+   "width": 1200
+  },
+  {
+   "alt_text": "About",
+   "category": null,
+   "collection": null,
+   "created_at": "2026-12-30T18:22:35.429600+00:00",
+   "description": "",
+   "detail_display_preset": "square",
+   "file_key": "about-aa59c8ec1209486ebc254cb6ceaffd84",
+   "file_path": "/media/sites/7ef3d988-d249-41a8-afbd-12455276b1cd/images/content/webp/about-aa59c8ec1209486ebc254cb6ceaffd84.webp",
+   "file_size": 135102,
+   "height": 1640,
+   "id": 2402,
+   "is_featured": false,
+   "materials": [],
+   "media_role": "content_image",
+   "media_type": "image",
+   "mime_type": "image/webp",
+   "price": null,
+   "size": null,
+   "slug": "about",
+   "sort_order": 0,
+   "tags": [],
+   "thumb_path": "/media/sites/7ef3d988-d249-41a8-afbd-12455276b1cd/images/content/thumbs/about-aa59c8ec1209486ebc254cb6ceaffd84-thumb.webp",
+   "title": "About",
+   "updated_at": "2026-12-30T18:22:35.429603+00:00",
+   "width": 1434
+  },
+  {
+   "alt_text": "Embers",
+   "category": "larger-than-life",
+   "collection": "gallery",
+   "created_at": "2026-12-30T18:22:31.477656+00:00",
+   "description": "Size: 30 × 54 × 72 inches\n\nMixed media",
+   "detail_display_preset": "square",
+   "file_key": "gallery-larger-than-life-embers-e2a949f3480e42ad9a71e2f19d8ab9a3",
+   "file_path": "/media/sites/7ef3d988-d249-41a8-afbd-12455276b1cd/images/library/webp/gallery-larger-than-life-embers-e2a949f3480e42ad9a71e2f19d8ab9a3.webp",
+   "file_size": 78150,
+   "height": 449,
+   "id": 2396,
+   "is_featured": false,
+   "materials": [],
+   "media_role": "media_image",
+   "media_type": "image",
+   "mime_type": "image/webp",
+   "price": null,
+   "size": null,
+   "slug": "embers",
+   "sort_order": 0,
+   "tags": [],
+   "thumb_path": "/media/sites/7ef3d988-d249-41a8-afbd-12455276b1cd/images/library/thumbs/gallery-larger-than-life-embers-e2a949f3480e42ad9a71e2f19d8ab9a3-thumb.webp",
+   "title": "Embers",
+   "updated_at": "2026-12-30T18:22:31.477661+00:00",
+   "width": 800
+  },
+  {
+   "alt_text": "Absence of Language",
+   "category": "unspoken",
+   "collection": "gallery",
+   "created_at": "2026-12-30T18:22:24.012268+00:00",
+   "description": "9 panels, each 16 × 16 inches",
+   "detail_display_preset": "square",
+   "file_key": "gallery-unspoken-absence-of-language-8fb0748154914d5bbdf4847d61be8288",
+   "file_path": "/media/sites/7ef3d988-d249-41a8-afbd-12455276b1cd/images/library/webp/gallery-unspoken-absence-of-language-8fb0748154914d5bbdf4847d61be8288.webp",
+   "file_size": 386526,
+   "height": 1600,
+   "id": 2389,
+   "is_featured": false,
+   "materials": [],
+   "media_role": "media_image",
+   "media_type": "image",
+   "mime_type": "image/webp",
+   "price": null,
+   "size": null,
+   "slug": "absence-of-language",
+   "sort_order": 0,
+   "tags": [],
+   "thumb_path": "/media/sites/7ef3d988-d249-41a8-afbd-12455276b1cd/images/library/thumbs/gallery-unspoken-absence-of-language-8fb0748154914d5bbdf4847d61be8288-thumb.webp",
+   "title": "Absence of Language",
+   "updated_at": "2026-12-30T18:22:24.012273+00:00",
+   "width": 1600
+  },
+  {
+   "alt_text": "Wendy Foster",
+   "category": null,
+   "collection": null,
+   "created_at": "2026-12-30T18:22:22.808155+00:00",
+   "description": "",
+   "detail_display_preset": "square",
+   "file_key": "wendy-foster-8e6fe317b36a4f19bafb0a2813780e0c",
+   "file_path": "/media/sites/7ef3d988-d249-41a8-afbd-12455276b1cd/images/home/webp/wendy-foster-8e6fe317b36a4f19bafb0a2813780e0c.webp",
+   "file_size": 135102,
+   "height": 1640,
+   "id": 2388,
+   "is_featured": false,
+   "materials": [],
+   "media_role": "home_image",
+   "media_type": "image",
+   "mime_type": "image/webp",
+   "price": null,
+   "size": null,
+   "slug": "wendy-foster",
+   "sort_order": 0,
+   "tags": [],
+   "thumb_path": "/media/sites/7ef3d988-d249-41a8-afbd-12455276b1cd/images/home/thumbs/wendy-foster-8e6fe317b36a4f19bafb0a2813780e0c-thumb.webp",
+   "title": "Wendy Foster",
+   "updated_at": "2026-12-30T18:22:22.808162+00:00",
+   "width": 1434
+  },
+  {
+   "alt_text": "Icarus",
+   "category": null,
+   "collection": null,
+   "created_at": "2026-12-30T18:22:22.044389+00:00",
+   "description": "",
+   "detail_display_preset": "square",
+   "file_key": "icarus-f1a9509bd67c47e395f89904af3e463d",
+   "file_path": "/media/sites/7ef3d988-d249-41a8-afbd-12455276b1cd/images/home/webp/icarus-f1a9509bd67c47e395f89904af3e463d.webp",
+   "file_size": 224926,
+   "height": 1180,
+   "id": 2387,
+   "is_featured": false,
+   "materials": [],
+   "media_role": "home_image",
+   "media_type": "image",
+   "mime_type": "image/webp",
+   "price": null,
+   "size": null,
+   "slug": "icarus",
+   "sort_order": 0,
+   "tags": [],
+   "thumb_path": "/media/sites/7ef3d988-d249-41a8-afbd-12455276b1cd/images/home/thumbs/icarus-f1a9509bd67c47e395f89904af3e463d-thumb.webp",
+   "title": "Icarus",
+   "updated_at": "2026-12-30T18:22:22.044395+00:00",
+   "width": 1200
+  },
+  {
+   "alt_text": "Gap Between Sadness and Despair",
+   "category": null,
+   "collection": null,
+   "created_at": "2026-12-30T18:22:21.216268+00:00",
+   "description": "",
+   "detail_display_preset": "square",
+   "file_key": "gap-between-sadness-and-despair-3d5d3b106afe47be9efb2b5dc76cff70",
+   "file_path": "/media/sites/7ef3d988-d249-41a8-afbd-12455276b1cd/images/home/webp/gap-between-sadness-and-despair-3d5d3b106afe47be9efb2b5dc76cff70.webp",
+   "file_size": 548808,
+   "height": 1600,
+   "id": 2386,
+   "is_featured": false,
+   "materials": [],
+   "media_role": "home_image",
+   "media_type": "image",
+   "mime_type": "image/webp",
+   "price": null,
+   "size": null,
+   "slug": "gap-between-sadness-and-despair",
+   "sort_order": 0,
+   "tags": [],
+   "thumb_path": "/media/sites/7ef3d988-d249-41a8-afbd-12455276b1cd/images/home/thumbs/gap-between-sadness-and-despair-3d5d3b106afe47be9efb2b5dc76cff70-thumb.webp",
+   "title": "Gap Between Sadness and Despair",
+   "updated_at": "2026-12-30T18:22:21.216273+00:00",
+   "width": 1600
+  },
+  {
+   "alt_text": "The Perfect Aim of Fate",
+   "category": null,
+   "collection": null,
+   "created_at": "2026-12-30T18:22:19.593721+00:00",
+   "description": "",
+   "detail_display_preset": "square",
+   "file_key": "the-perfect-aim-of-fate-12a723cb925149ac93f2bd981a5303e5",
+   "file_path": "/media/sites/7ef3d988-d249-41a8-afbd-12455276b1cd/images/home/webp/the-perfect-aim-of-fate-12a723cb925149ac93f2bd981a5303e5.webp",
+   "file_size": 174930,
+   "height": 1000,
+   "id": 2385,
+   "is_featured": false,
+   "materials": [],
+   "media_role": "home_image",
+   "media_type": "image",
+   "mime_type": "image/webp",
+   "price": null,
+   "size": null,
+   "slug": "the-perfect-aim-of-fate",
+   "sort_order": 0,
+   "tags": [],
+   "thumb_path": "/media/sites/7ef3d988-d249-41a8-afbd-12455276b1cd/images/home/thumbs/the-perfect-aim-of-fate-12a723cb925149ac93f2bd981a5303e5-thumb.webp",
+   "title": "The Perfect Aim of Fate",
+   "updated_at": "2026-12-30T18:22:19.593725+00:00",
+   "width": 1000
+  },
+  {
+   "alt_text": "Hope Dies Last",
+   "category": "hope-dies-last",
+   "collection": "gallery",
+   "created_at": "2026-12-30T18:22:47.706744+00:00",
+   "description": "Size: 42 × 42 inches\n\nMixed media",
+   "detail_display_preset": "square",
+   "file_key": "gallery-hope-dies-last-hope-dies-last-dc133f6dfaab4e058f31978cbf6d5bcf",
+   "file_path": "/media/sites/7ef3d988-d249-41a8-afbd-12455276b1cd/images/library/webp/gallery-hope-dies-last-hope-dies-last-dc133f6dfaab4e058f31978cbf6d5bcf.webp",
+   "file_size": 344354,
+   "height": 1600,
+   "id": 2419,
+   "is_featured": false,
+   "materials": [],
+   "media_role": "media_image",
+   "media_type": "image",
+   "mime_type": "image/webp",
+   "price": null,
+   "size": null,
+   "slug": "hope-dies-last",
+   "sort_order": 1,
+   "tags": [],
+   "thumb_path": "/media/sites/7ef3d988-d249-41a8-afbd-12455276b1cd/images/library/thumbs/gallery-hope-dies-last-hope-dies-last-dc133f6dfaab4e058f31978cbf6d5bcf-thumb.webp",
+   "title": "Hope Dies Last",
+   "updated_at": "2026-12-30T18:22:47.706749+00:00",
+   "width": 1600
+  },
+  {
+   "alt_text": "Antarctica at Warpspeed – The Shackleton Expedition",
+   "category": "king-of-the-road",
+   "collection": "gallery",
+   "created_at": "2026-12-30T18:22:43.495102+00:00",
+   "description": "Size: 12 × 12 inches",
+   "detail_display_preset": "square",
+   "file_key": "gallery-king-of-the-road-antarctica-at-warpspeed-the-shackleton-expedition-2a572c5c70d84519ad6f56ed6862d567",
+   "file_path": "/media/sites/7ef3d988-d249-41a8-afbd-12455276b1cd/images/library/webp/gallery-king-of-the-road-antarctica-at-warpspeed-the-shackleton-expedition-2a572c5c70d84519ad6f56ed6862d567.webp",
+   "file_size": 215668,
+   "height": 1575,
+   "id": 2413,
+   "is_featured": false,
+   "materials": [],
+   "media_role": "media_image",
+   "media_type": "image",
+   "mime_type": "image/webp",
+   "price": null,
+   "size": null,
+   "slug": "antarctica-at-warpspeed-the-shackleton-expedition",
+   "sort_order": 1,
+   "tags": [],
+   "thumb_path": "/media/sites/7ef3d988-d249-41a8-afbd-12455276b1cd/images/library/thumbs/gallery-king-of-the-road-antarctica-at-warpspeed-the-shackleton-expedition-2a572c5c70d84519ad6f56ed6862d567-thumb.webp",
+   "title": "Antarctica at Warpspeed – The Shackleton Expedition",
+   "updated_at": "2026-12-30T18:22:43.495108+00:00",
+   "width": 1600
+  },
+  {
+   "alt_text": "Forsythia",
+   "category": "botanicals",
+   "collection": "gallery",
+   "created_at": "2026-12-30T18:22:36.506740+00:00",
+   "description": "Size: 16 × 16 inches",
+   "detail_display_preset": "square",
+   "file_key": "gallery-botanicals-forsythia-c09496526e6448beb8ce6a2dce4ce814",
+   "file_path": "/media/sites/7ef3d988-d249-41a8-afbd-12455276b1cd/images/library/webp/gallery-botanicals-forsythia-c09496526e6448beb8ce6a2dce4ce814.webp",
+   "file_size": 148338,
+   "height": 746,
+   "id": 2404,
+   "is_featured": false,
+   "materials": [],
+   "media_role": "media_image",
+   "media_type": "image",
+   "mime_type": "image/webp",
+   "price": null,
+   "size": null,
+   "slug": "forsythia",
+   "sort_order": 1,
+   "tags": [],
+   "thumb_path": "/media/sites/7ef3d988-d249-41a8-afbd-12455276b1cd/images/library/thumbs/gallery-botanicals-forsythia-c09496526e6448beb8ce6a2dce4ce814-thumb.webp",
+   "title": "Forsythia",
+   "updated_at": "2026-12-30T18:22:36.506746+00:00",
+   "width": 750
+  },
+  {
+   "alt_text": "Icarus",
+   "category": "larger-than-life",
+   "collection": "gallery",
+   "created_at": "2026-12-30T18:22:32.203750+00:00",
+   "description": "Size: 24 × 24 inches",
+   "detail_display_preset": "square",
+   "file_key": "gallery-larger-than-life-icarus-6741872c32e64a29be84c0114edc7185",
+   "file_path": "/media/sites/7ef3d988-d249-41a8-afbd-12455276b1cd/images/library/webp/gallery-larger-than-life-icarus-6741872c32e64a29be84c0114edc7185.webp",
+   "file_size": 224926,
+   "height": 1180,
+   "id": 2397,
+   "is_featured": false,
+   "materials": [],
+   "media_role": "media_image",
+   "media_type": "image",
+   "mime_type": "image/webp",
+   "price": null,
+   "size": null,
+   "slug": "icarus",
+   "sort_order": 1,
+   "tags": [],
+   "thumb_path": "/media/sites/7ef3d988-d249-41a8-afbd-12455276b1cd/images/library/thumbs/gallery-larger-than-life-icarus-6741872c32e64a29be84c0114edc7185-thumb.webp",
+   "title": "Icarus",
+   "updated_at": "2026-12-30T18:22:32.203755+00:00",
+   "width": 1200
+  },
+  {
+   "alt_text": "Giving up the Ghosts",
+   "category": "unspoken",
+   "collection": "gallery",
+   "created_at": "2026-12-30T18:22:25.751485+00:00",
+   "description": "Size: 9 × 42 inches",
+   "detail_display_preset": "square",
+   "file_key": "gallery-unspoken-giving-up-the-ghosts-c1bd1d7aa93c467398bc12ce7cbb8829",
+   "file_path": "/media/sites/7ef3d988-d249-41a8-afbd-12455276b1cd/images/library/webp/gallery-unspoken-giving-up-the-ghosts-c1bd1d7aa93c467398bc12ce7cbb8829.webp",
+   "file_size": 395854,
+   "height": 2560,
+   "id": 2390,
+   "is_featured": false,
+   "materials": [],
+   "media_role": "media_image",
+   "media_type": "image",
+   "mime_type": "image/webp",
+   "price": null,
+   "size": null,
+   "slug": "giving-up-the-ghosts",
+   "sort_order": 1,
+   "tags": [],
+   "thumb_path": "/media/sites/7ef3d988-d249-41a8-afbd-12455276b1cd/images/library/thumbs/gallery-unspoken-giving-up-the-ghosts-c1bd1d7aa93c467398bc12ce7cbb8829-thumb.webp",
+   "title": "Giving up the Ghosts",
+   "updated_at": "2026-12-30T18:22:25.751491+00:00",
+   "width": 557
+  },
+  {
+   "alt_text": "Definition of Courage – The Lewis and Clark Expedition",
+   "category": "king-of-the-road",
+   "collection": "gallery",
+   "created_at": "2026-12-30T18:22:43.870533+00:00",
+   "description": "Size: 30 × 30 inches",
+   "detail_display_preset": "square",
+   "file_key": "gallery-king-of-the-road-definition-of-courage-the-lewis-and-clark-expedition-b50f1454f9154e13aa3883a92fd6cc9f",
+   "file_path": "/media/sites/7ef3d988-d249-41a8-afbd-12455276b1cd/images/library/webp/gallery-king-of-the-road-definition-of-courage-the-lewis-and-clark-expedition-b50f1454f9154e13aa3883a92fd6cc9f.webp",
+   "file_size": 77160,
+   "height": 591,
+   "id": 2414,
+   "is_featured": false,
+   "materials": [],
+   "media_role": "media_image",
+   "media_type": "image",
+   "mime_type": "image/webp",
+   "price": null,
+   "size": null,
+   "slug": "definition-of-courage-the-lewis-and-clark-expedition",
+   "sort_order": 2,
+   "tags": [],
+   "thumb_path": "/media/sites/7ef3d988-d249-41a8-afbd-12455276b1cd/images/library/thumbs/gallery-king-of-the-road-definition-of-courage-the-lewis-and-clark-expedition-b50f1454f9154e13aa3883a92fd6cc9f-thumb.webp",
+   "title": "Definition of Courage – The Lewis and Clark Expedition",
+   "updated_at": "2026-12-30T18:22:43.870537+00:00",
+   "width": 596
+  },
+  {
+   "alt_text": "January",
+   "category": "botanicals",
+   "collection": "gallery",
+   "created_at": "2026-12-30T18:22:37.865665+00:00",
+   "description": "Size: 12 × 12 inches",
+   "detail_display_preset": "square",
+   "file_key": "gallery-botanicals-january-9735f9c69ba443a489e9c1c79535ba3d",
+   "file_path": "/media/sites/7ef3d988-d249-41a8-afbd-12455276b1cd/images/library/webp/gallery-botanicals-january-9735f9c69ba443a489e9c1c79535ba3d.webp",
+   "file_size": 432508,
+   "height": 1634,
+   "id": 2405,
+   "is_featured": false,
+   "materials": [],
+   "media_role": "media_image",
+   "media_type": "image",
+   "mime_type": "image/webp",
+   "price": null,
+   "size": null,
+   "slug": "january",
+   "sort_order": 2,
+   "tags": [],
+   "thumb_path": "/media/sites/7ef3d988-d249-41a8-afbd-12455276b1cd/images/library/thumbs/gallery-botanicals-january-9735f9c69ba443a489e9c1c79535ba3d-thumb.webp",
+   "title": "January",
+   "updated_at": "2026-12-30T18:22:37.865670+00:00",
+   "width": 1600
+  },
+  {
+   "alt_text": "Keys to Harmony",
+   "category": "larger-than-life",
+   "collection": "gallery",
+   "created_at": "2026-12-30T18:22:33.399869+00:00",
+   "description": "Size: 38 × 12 inches\n\n3 12 × 12 panels",
+   "detail_display_preset": "square",
+   "file_key": "gallery-larger-than-life-keys-to-harmony-a84b6040e51048e09eff375dd74eb6ab",
+   "file_path": "/media/sites/7ef3d988-d249-41a8-afbd-12455276b1cd/images/library/webp/gallery-larger-than-life-keys-to-harmony-a84b6040e51048e09eff375dd74eb6ab.webp",
+   "file_size": 224130,
+   "height": 2560,
+   "id": 2398,
+   "is_featured": false,
+   "materials": [],
+   "media_role": "media_image",
+   "media_type": "image",
+   "mime_type": "image/webp",
+   "price": null,
+   "size": null,
+   "slug": "keys-to-harmony",
+   "sort_order": 2,
+   "tags": [],
+   "thumb_path": "/media/sites/7ef3d988-d249-41a8-afbd-12455276b1cd/images/library/thumbs/gallery-larger-than-life-keys-to-harmony-a84b6040e51048e09eff375dd74eb6ab-thumb.webp",
+   "title": "Keys to Harmony",
+   "updated_at": "2026-12-30T18:22:33.399874+00:00",
+   "width": 804
+  },
+  {
+   "alt_text": "Humility Begins to Unravel",
+   "category": "unspoken",
+   "collection": "gallery",
+   "created_at": "2026-12-30T18:22:26.955241+00:00",
+   "description": "Size: 9 × 60 inches",
+   "detail_display_preset": "square",
+   "file_key": "gallery-unspoken-humility-begins-to-unravel-0d057f2730004667bcf2ca8aa6ffd2b3",
+   "file_path": "/media/sites/7ef3d988-d249-41a8-afbd-12455276b1cd/images/library/webp/gallery-unspoken-humility-begins-to-unravel-0d057f2730004667bcf2ca8aa6ffd2b3.webp",
+   "file_size": 212866,
+   "height": 2560,
+   "id": 2391,
+   "is_featured": false,
+   "materials": [],
+   "media_role": "media_image",
+   "media_type": "image",
+   "mime_type": "image/webp",
+   "price": null,
+   "size": null,
+   "slug": "humility-begins-to-unravel",
+   "sort_order": 2,
+   "tags": [],
+   "thumb_path": "/media/sites/7ef3d988-d249-41a8-afbd-12455276b1cd/images/library/thumbs/gallery-unspoken-humility-begins-to-unravel-0d057f2730004667bcf2ca8aa6ffd2b3-thumb.webp",
+   "title": "Humility Begins to Unravel",
+   "updated_at": "2026-12-30T18:22:26.955247+00:00",
+   "width": 383
+  },
+  {
+   "alt_text": "Deutschland",
+   "category": "king-of-the-road",
+   "collection": "gallery",
+   "created_at": "2026-12-30T18:22:44.464594+00:00",
+   "description": "Size: 30 × 30 inches",
+   "detail_display_preset": "square",
+   "file_key": "gallery-king-of-the-road-deutschland-5b70b0a3c62f447aba33826b4c271f70",
+   "file_path": "/media/sites/7ef3d988-d249-41a8-afbd-12455276b1cd/images/library/webp/gallery-king-of-the-road-deutschland-5b70b0a3c62f447aba33826b4c271f70.webp",
+   "file_size": 172574,
+   "height": 797,
+   "id": 2415,
+   "is_featured": false,
+   "materials": [],
+   "media_role": "media_image",
+   "media_type": "image",
+   "mime_type": "image/webp",
+   "price": null,
+   "size": null,
+   "slug": "deutschland",
+   "sort_order": 3,
+   "tags": [],
+   "thumb_path": "/media/sites/7ef3d988-d249-41a8-afbd-12455276b1cd/images/library/thumbs/gallery-king-of-the-road-deutschland-5b70b0a3c62f447aba33826b4c271f70-thumb.webp",
+   "title": "Deutschland",
+   "updated_at": "2026-12-30T18:22:44.464598+00:00",
+   "width": 800
+  },
+  {
+   "alt_text": "Melancholy of the Season",
+   "category": "botanicals",
+   "collection": "gallery",
+   "created_at": "2026-12-30T18:22:38.436838+00:00",
+   "description": "Size: 52 × 30 inches\n\n2 panel triptych",
+   "detail_display_preset": "square",
+   "file_key": "gallery-botanicals-melancholy-of-the-season-5e9ebaf27f004b4688d276a014c3a223",
+   "file_path": "/media/sites/7ef3d988-d249-41a8-afbd-12455276b1cd/images/library/webp/gallery-botanicals-melancholy-of-the-season-5e9ebaf27f004b4688d276a014c3a223.webp",
+   "file_size": 173160,
+   "height": 750,
+   "id": 2406,
+   "is_featured": false,
+   "materials": [],
+   "media_role": "media_image",
+   "media_type": "image",
+   "mime_type": "image/webp",
+   "price": null,
+   "size": null,
+   "slug": "melancholy-of-the-season",
+   "sort_order": 3,
+   "tags": [],
+   "thumb_path": "/media/sites/7ef3d988-d249-41a8-afbd-12455276b1cd/images/library/thumbs/gallery-botanicals-melancholy-of-the-season-5e9ebaf27f004b4688d276a014c3a223-thumb.webp",
+   "title": "Melancholy of the Season",
+   "updated_at": "2026-12-30T18:22:38.436843+00:00",
+   "width": 1200
+  },
+  {
+   "alt_text": "Large",
+   "category": "larger-than-life",
+   "collection": "gallery",
+   "created_at": "2026-12-30T18:22:33.691234+00:00",
+   "description": "",
+   "detail_display_preset": "square",
+   "file_key": "gallery-larger-than-life-large-90dfd19c1e804960873ad7ad70f2a7ae",
+   "file_path": "/media/sites/7ef3d988-d249-41a8-afbd-12455276b1cd/images/library/webp/gallery-larger-than-life-large-90dfd19c1e804960873ad7ad70f2a7ae.webp",
+   "file_size": 78150,
+   "height": 449,
+   "id": 2399,
+   "is_featured": false,
+   "materials": [],
+   "media_role": "media_image",
+   "media_type": "image",
+   "mime_type": "image/webp",
+   "price": null,
+   "size": null,
+   "slug": "large",
+   "sort_order": 3,
+   "tags": [],
+   "thumb_path": "/media/sites/7ef3d988-d249-41a8-afbd-12455276b1cd/images/library/thumbs/gallery-larger-than-life-large-90dfd19c1e804960873ad7ad70f2a7ae-thumb.webp",
+   "title": "Large",
+   "updated_at": "2026-12-30T18:22:33.691239+00:00",
+   "width": 800
+  },
+  {
+   "alt_text": "The Boomerang of Grief",
+   "category": "unspoken",
+   "collection": "gallery",
+   "created_at": "2026-12-30T18:22:28.170099+00:00",
+   "description": "4 panels, each 16 × 16 inches",
+   "detail_display_preset": "square",
+   "file_key": "gallery-unspoken-the-boomerang-of-grief-51e7541779a54a6d9e8cc1a830a65ade",
+   "file_path": "/media/sites/7ef3d988-d249-41a8-afbd-12455276b1cd/images/library/webp/gallery-unspoken-the-boomerang-of-grief-51e7541779a54a6d9e8cc1a830a65ade.webp",
+   "file_size": 370140,
+   "height": 1200,
+   "id": 2392,
+   "is_featured": false,
+   "materials": [],
+   "media_role": "media_image",
+   "media_type": "image",
+   "mime_type": "image/webp",
+   "price": null,
+   "size": null,
+   "slug": "the-boomerang-of-grief",
+   "sort_order": 3,
+   "tags": [],
+   "thumb_path": "/media/sites/7ef3d988-d249-41a8-afbd-12455276b1cd/images/library/thumbs/gallery-unspoken-the-boomerang-of-grief-51e7541779a54a6d9e8cc1a830a65ade-thumb.webp",
+   "title": "The Boomerang of Grief",
+   "updated_at": "2026-12-30T18:22:28.170105+00:00",
+   "width": 1200
+  },
+  {
+   "alt_text": "Narrow Ribbon of Highway US Highway 1",
+   "category": "king-of-the-road",
+   "collection": "gallery",
+   "created_at": "2026-12-30T18:22:44.906354+00:00",
+   "description": "Size: 9 × 30 inches",
+   "detail_display_preset": "square",
+   "file_key": "gallery-king-of-the-road-narrow-ribbon-of-highway-us-highway-1-b42d09954fbd47ee88489db384863668",
+   "file_path": "/media/sites/7ef3d988-d249-41a8-afbd-12455276b1cd/images/library/webp/gallery-king-of-the-road-narrow-ribbon-of-highway-us-highway-1-b42d09954fbd47ee88489db384863668.webp",
+   "file_size": 92932,
+   "height": 1200,
+   "id": 2416,
+   "is_featured": false,
+   "materials": [],
+   "media_role": "media_image",
+   "media_type": "image",
+   "mime_type": "image/webp",
+   "price": null,
+   "size": null,
+   "slug": "narrow-ribbon-of-highway-us-highway-1",
+   "sort_order": 4,
+   "tags": [],
+   "thumb_path": "/media/sites/7ef3d988-d249-41a8-afbd-12455276b1cd/images/library/thumbs/gallery-king-of-the-road-narrow-ribbon-of-highway-us-highway-1-b42d09954fbd47ee88489db384863668-thumb.webp",
+   "title": "Narrow Ribbon of Highway US Highway 1",
+   "updated_at": "2026-12-30T18:22:44.906362+00:00",
+   "width": 366
+  },
+  {
+   "alt_text": "Moonlight",
+   "category": "botanicals",
+   "collection": "gallery",
+   "created_at": "2026-12-30T18:22:38.462819+00:00",
+   "description": "Size: 4.5 × 30 inches",
+   "detail_display_preset": "square",
+   "file_key": "gallery-botanicals-moonlight-816e3e0157e5442b8ae851e1d6ae5601",
+   "file_path": "/media/sites/7ef3d988-d249-41a8-afbd-12455276b1cd/images/library/webp/gallery-botanicals-moonlight-816e3e0157e5442b8ae851e1d6ae5601.webp",
+   "file_size": 3618,
+   "height": 339,
+   "id": 2407,
+   "is_featured": false,
+   "materials": [],
+   "media_role": "media_image",
+   "media_type": "image",
+   "mime_type": "image/webp",
+   "price": null,
+   "size": null,
+   "slug": "moonlight",
+   "sort_order": 4,
+   "tags": [],
+   "thumb_path": "/media/sites/7ef3d988-d249-41a8-afbd-12455276b1cd/images/library/thumbs/gallery-botanicals-moonlight-816e3e0157e5442b8ae851e1d6ae5601-thumb.webp",
+   "title": "Moonlight",
+   "updated_at": "2026-12-30T18:22:38.462831+00:00",
+   "width": 54
+  },
+  {
+   "alt_text": "Poppy garden",
+   "category": "larger-than-life",
+   "collection": "gallery",
+   "created_at": "2026-12-30T18:22:34.125187+00:00",
+   "description": "Size: 30 × 30 inches",
+   "detail_display_preset": "square",
+   "file_key": "gallery-larger-than-life-poppy-garden-ef14b84d34ef4c068e42794c2884a376",
+   "file_path": "/media/sites/7ef3d988-d249-41a8-afbd-12455276b1cd/images/library/webp/gallery-larger-than-life-poppy-garden-ef14b84d34ef4c068e42794c2884a376.webp",
+   "file_size": 112166,
+   "height": 800,
+   "id": 2400,
+   "is_featured": false,
+   "materials": [],
+   "media_role": "media_image",
+   "media_type": "image",
+   "mime_type": "image/webp",
+   "price": null,
+   "size": null,
+   "slug": "poppy-garden",
+   "sort_order": 4,
+   "tags": [],
+   "thumb_path": "/media/sites/7ef3d988-d249-41a8-afbd-12455276b1cd/images/library/thumbs/gallery-larger-than-life-poppy-garden-ef14b84d34ef4c068e42794c2884a376-thumb.webp",
+   "title": "Poppy garden",
+   "updated_at": "2026-12-30T18:22:34.125193+00:00",
+   "width": 800
+  },
+  {
+   "alt_text": "The Grit of the Pearl",
+   "category": "unspoken",
+   "collection": "gallery",
+   "created_at": "2026-12-30T18:22:29.335315+00:00",
+   "description": "Size: 16 × 6 inches",
+   "detail_display_preset": "square",
+   "file_key": "gallery-unspoken-the-grit-of-the-pearl-44097b1f4f6b45b6947b111cf8a02e5b",
+   "file_path": "/media/sites/7ef3d988-d249-41a8-afbd-12455276b1cd/images/library/webp/gallery-unspoken-the-grit-of-the-pearl-44097b1f4f6b45b6947b111cf8a02e5b.webp",
+   "file_size": 359042,
+   "height": 1200,
+   "id": 2393,
+   "is_featured": false,
+   "materials": [],
+   "media_role": "media_image",
+   "media_type": "image",
+   "mime_type": "image/webp",
+   "price": null,
+   "size": null,
+   "slug": "the-grit-of-the-pearl",
+   "sort_order": 4,
+   "tags": [],
+   "thumb_path": "/media/sites/7ef3d988-d249-41a8-afbd-12455276b1cd/images/library/thumbs/gallery-unspoken-the-grit-of-the-pearl-44097b1f4f6b45b6947b111cf8a02e5b-thumb.webp",
+   "title": "The Grit of the Pearl",
+   "updated_at": "2026-12-30T18:22:29.335321+00:00",
+   "width": 1203
+  },
+  {
+   "alt_text": "The Way – Camino de Santiago",
+   "category": "king-of-the-road",
+   "collection": "gallery",
+   "created_at": "2026-12-30T18:22:44.977735+00:00",
+   "description": "Size: 9 × 42 inches",
+   "detail_display_preset": "square",
+   "file_key": "gallery-king-of-the-road-the-way-camino-de-santiago-a0d622d0e3ff4cca878aee98035770db",
+   "file_path": "/media/sites/7ef3d988-d249-41a8-afbd-12455276b1cd/images/library/webp/gallery-king-of-the-road-the-way-camino-de-santiago-a0d622d0e3ff4cca878aee98035770db.webp",
+   "file_size": 12582,
+   "height": 136,
+   "id": 2417,
+   "is_featured": false,
+   "materials": [],
+   "media_role": "media_image",
+   "media_type": "image",
+   "mime_type": "image/webp",
+   "price": null,
+   "size": null,
+   "slug": "the-way-camino-de-santiago",
+   "sort_order": 5,
+   "tags": [],
+   "thumb_path": "/media/sites/7ef3d988-d249-41a8-afbd-12455276b1cd/images/library/thumbs/gallery-king-of-the-road-the-way-camino-de-santiago-a0d622d0e3ff4cca878aee98035770db-thumb.webp",
+   "title": "The Way – Camino de Santiago",
+   "updated_at": "2026-12-30T18:22:44.977740+00:00",
+   "width": 640
+  },
+  {
+   "alt_text": "October Chill",
+   "category": "botanicals",
+   "collection": "gallery",
+   "created_at": "2026-12-30T18:22:38.980919+00:00",
+   "description": "Size: 9 × 30 inches",
+   "detail_display_preset": "square",
+   "file_key": "gallery-botanicals-october-chill-915db8c76f284528956c32e62e39ccb9",
+   "file_path": "/media/sites/7ef3d988-d249-41a8-afbd-12455276b1cd/images/library/webp/gallery-botanicals-october-chill-915db8c76f284528956c32e62e39ccb9.webp",
+   "file_size": 107294,
+   "height": 1200,
+   "id": 2408,
+   "is_featured": false,
+   "materials": [],
+   "media_role": "media_image",
+   "media_type": "image",
+   "mime_type": "image/webp",
+   "price": null,
+   "size": null,
+   "slug": "october-chill",
+   "sort_order": 5,
+   "tags": [],
+   "thumb_path": "/media/sites/7ef3d988-d249-41a8-afbd-12455276b1cd/images/library/thumbs/gallery-botanicals-october-chill-915db8c76f284528956c32e62e39ccb9-thumb.webp",
+   "title": "October Chill",
+   "updated_at": "2026-12-30T18:22:38.980925+00:00",
+   "width": 361
+  },
+  {
+   "alt_text": "Reverb",
+   "category": "larger-than-life",
+   "collection": "gallery",
+   "created_at": "2026-12-30T18:22:34.680132+00:00",
+   "description": "Size: 42 × 48 inches",
+   "detail_display_preset": "square",
+   "file_key": "gallery-larger-than-life-reverb-47c82da1870e4bfdac24343ba1170076",
+   "file_path": "/media/sites/7ef3d988-d249-41a8-afbd-12455276b1cd/images/library/webp/gallery-larger-than-life-reverb-47c82da1870e4bfdac24343ba1170076.webp",
+   "file_size": 123768,
+   "height": 855,
+   "id": 2401,
+   "is_featured": false,
+   "materials": [],
+   "media_role": "media_image",
+   "media_type": "image",
+   "mime_type": "image/webp",
+   "price": null,
+   "size": null,
+   "slug": "reverb",
+   "sort_order": 5,
+   "tags": [],
+   "thumb_path": "/media/sites/7ef3d988-d249-41a8-afbd-12455276b1cd/images/library/thumbs/gallery-larger-than-life-reverb-47c82da1870e4bfdac24343ba1170076-thumb.webp",
+   "title": "Reverb",
+   "updated_at": "2026-12-30T18:22:34.680137+00:00",
+   "width": 750
+  },
+  {
+   "alt_text": "The Perfect Aim of Fate",
+   "category": "unspoken",
+   "collection": "gallery",
+   "created_at": "2026-12-30T18:22:30.094313+00:00",
+   "description": "Size: 30 × 30 inches",
+   "detail_display_preset": "square",
+   "file_key": "gallery-unspoken-the-perfect-aim-of-fate-c2100fcbe81b4a3ab0deca77a2fddfbb",
+   "file_path": "/media/sites/7ef3d988-d249-41a8-afbd-12455276b1cd/images/library/webp/gallery-unspoken-the-perfect-aim-of-fate-c2100fcbe81b4a3ab0deca77a2fddfbb.webp",
+   "file_size": 174930,
+   "height": 1000,
+   "id": 2394,
+   "is_featured": false,
+   "materials": [],
+   "media_role": "media_image",
+   "media_type": "image",
+   "mime_type": "image/webp",
+   "price": null,
+   "size": null,
+   "slug": "the-perfect-aim-of-fate",
+   "sort_order": 5,
+   "tags": [],
+   "thumb_path": "/media/sites/7ef3d988-d249-41a8-afbd-12455276b1cd/images/library/thumbs/gallery-unspoken-the-perfect-aim-of-fate-c2100fcbe81b4a3ab0deca77a2fddfbb-thumb.webp",
+   "title": "The Perfect Aim of Fate",
+   "updated_at": "2026-12-30T18:22:30.094318+00:00",
+   "width": 1000
+  },
+  {
+   "alt_text": "The Heartbreak of April",
+   "category": "botanicals",
+   "collection": "gallery",
+   "created_at": "2026-12-30T18:22:38.998315+00:00",
+   "description": "Size: 9 × 30 inches",
+   "detail_display_preset": "square",
+   "file_key": "gallery-botanicals-the-heartbreak-of-april-eca07d82abe04a1ea6c083d14d056bed",
+   "file_path": "/media/sites/7ef3d988-d249-41a8-afbd-12455276b1cd/images/library/webp/gallery-botanicals-the-heartbreak-of-april-eca07d82abe04a1ea6c083d14d056bed.webp",
+   "file_size": 2546,
+   "height": 160,
+   "id": 2409,
+   "is_featured": false,
+   "materials": [],
+   "media_role": "media_image",
+   "media_type": "image",
+   "mime_type": "image/webp",
+   "price": null,
+   "size": null,
+   "slug": "the-heartbreak-of-april",
+   "sort_order": 6,
+   "tags": [],
+   "thumb_path": "/media/sites/7ef3d988-d249-41a8-afbd-12455276b1cd/images/library/thumbs/gallery-botanicals-the-heartbreak-of-april-eca07d82abe04a1ea6c083d14d056bed-thumb.webp",
+   "title": "The Heartbreak of April",
+   "updated_at": "2026-12-30T18:22:38.998320+00:00",
+   "width": 47
+  },
+  {
+   "alt_text": "The Rabbithole of Jealousy",
+   "category": "unspoken",
+   "collection": "gallery",
+   "created_at": "2026-12-30T18:22:31.172747+00:00",
+   "description": "Size: 30 × 30 inches",
+   "detail_display_preset": "square",
+   "file_key": "gallery-unspoken-the-rabbithole-of-jealousy-21c3087936ff43e997aa5e920b91b685",
+   "file_path": "/media/sites/7ef3d988-d249-41a8-afbd-12455276b1cd/images/library/webp/gallery-unspoken-the-rabbithole-of-jealousy-21c3087936ff43e997aa5e920b91b685.webp",
+   "file_size": 329272,
+   "height": 1200,
+   "id": 2395,
+   "is_featured": false,
+   "materials": [],
+   "media_role": "media_image",
+   "media_type": "image",
+   "mime_type": "image/webp",
+   "price": null,
+   "size": null,
+   "slug": "the-rabbithole-of-jealousy",
+   "sort_order": 6,
+   "tags": [],
+   "thumb_path": "/media/sites/7ef3d988-d249-41a8-afbd-12455276b1cd/images/library/thumbs/gallery-unspoken-the-rabbithole-of-jealousy-21c3087936ff43e997aa5e920b91b685-thumb.webp",
+   "title": "The Rabbithole of Jealousy",
+   "updated_at": "2026-12-30T18:22:31.172752+00:00",
+   "width": 1200
+  },
+  {
+   "alt_text": "Wait On The Moon",
+   "category": "botanicals",
+   "collection": "gallery",
+   "created_at": "2026-12-30T18:22:40.137747+00:00",
+   "description": "Size: 9 × 60 inches",
+   "detail_display_preset": "square",
+   "file_key": "gallery-botanicals-wait-on-the-moon-e838392d73a84525a3e7bb32059390e2",
+   "file_path": "/media/sites/7ef3d988-d249-41a8-afbd-12455276b1cd/images/library/webp/gallery-botanicals-wait-on-the-moon-e838392d73a84525a3e7bb32059390e2.webp",
+   "file_size": 226792,
+   "height": 2560,
+   "id": 2410,
+   "is_featured": false,
+   "materials": [],
+   "media_role": "media_image",
+   "media_type": "image",
+   "mime_type": "image/webp",
+   "price": null,
+   "size": null,
+   "slug": "wait-on-the-moon",
+   "sort_order": 7,
+   "tags": [],
+   "thumb_path": "/media/sites/7ef3d988-d249-41a8-afbd-12455276b1cd/images/library/thumbs/gallery-botanicals-wait-on-the-moon-e838392d73a84525a3e7bb32059390e2-thumb.webp",
+   "title": "Wait On The Moon",
+   "updated_at": "2026-12-30T18:22:40.137751+00:00",
+   "width": 382
+  },
+  {
+   "alt_text": "Winds of Change",
+   "category": "botanicals",
+   "collection": "gallery",
+   "created_at": "2026-12-30T18:22:41.671371+00:00",
+   "description": "Size: 9 × 24 inches",
+   "detail_display_preset": "square",
+   "file_key": "gallery-botanicals-winds-of-change-5662e0164c5a4709b4f67f11b945f6a1",
+   "file_path": "/media/sites/7ef3d988-d249-41a8-afbd-12455276b1cd/images/library/webp/gallery-botanicals-winds-of-change-5662e0164c5a4709b4f67f11b945f6a1.webp",
+   "file_size": 398206,
+   "height": 1982,
+   "id": 2411,
+   "is_featured": false,
+   "materials": [],
+   "media_role": "media_image",
+   "media_type": "image",
+   "mime_type": "image/webp",
+   "price": null,
+   "size": null,
+   "slug": "winds-of-change",
+   "sort_order": 8,
+   "tags": [],
+   "thumb_path": "/media/sites/7ef3d988-d249-41a8-afbd-12455276b1cd/images/library/thumbs/gallery-botanicals-winds-of-change-5662e0164c5a4709b4f67f11b945f6a1-thumb.webp",
+   "title": "Winds of Change",
+   "updated_at": "2026-12-30T18:22:41.671376+00:00",
+   "width": 750
+  }
+ ],
+ "pages": [
+  {
+   "content": {
+    "schema": "page.sections.v1",
+    "sections": [
+     {
+      "content": {
+       "css": " :scope { display: block; }\n:scope ul { display: grid; gap: var(--site-space-4); list-style: none; padding: 0; }\n:scope li { min-width: 0; }\n:scope img { width: 100%; height: 40svh; object-fit: contain; }\n@media (--tablet-up) { :scope ul { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); } }\n@media (--sideways) { :scope ul { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); } }\n:scope[data-variant=\"framed\"] li { border: 1px solid var(--site-color-border); padding: var(--site-space-3); }",
+       "scoped_css": "[data-slot-section=\"import_0\"] { display: block }\n[data-slot-section=\"import_0\"] ul { display: grid; gap: var(--site-space-4); list-style: none; padding: 0 }\n[data-slot-section=\"import_0\"] li { min-width: 0 }\n[data-slot-section=\"import_0\"] img { width: 100%; height: 40svh; object-fit: contain }\n@media (min-width: 640px), (min-width: 600px) and (max-aspect-ratio: 5/4) { [data-slot-section=\"import_0\"] ul { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr) } }\n@media (min-aspect-ratio: 5/4) and (min-width: 640px) { [data-slot-section=\"import_0\"] ul { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr) } }\n[data-slot-section=\"import_0\"][data-variant=\"framed\"] li { border: 1px solid var(--site-color-border); padding: var(--site-space-3) }",
+       "slots": [
+        {
+         "fields": [
+          {
+           "kind": "image",
+           "name": "photo"
+          },
+          {
+           "kind": "text",
+           "name": "title"
+          },
+          {
+           "kind": "link",
+           "name": "action"
+          }
+         ],
+         "kind": "list",
+         "name": "doors"
+        }
+       ],
+       "source": "<section><ul data-slot=\"doors\" data-kind=\"list\"><li>\n<img data-slot=\"photo\" data-kind=\"image\">\n<h2 data-slot=\"title\" data-kind=\"text\"></h2>\n<a data-slot=\"action\" data-kind=\"link\"></a>\n</li></ul></section>",
+       "tree": [
+        {
+         "children": [
+          {
+           "children": [
+            {
+             "children": [
+              {
+               "children": [],
+               "classes": [],
+               "slot": {
+                "kind": "image",
+                "name": "photo"
+               },
+               "tag": "img"
+              },
+              {
+               "children": [],
+               "classes": [],
+               "slot": {
+                "kind": "text",
+                "name": "title"
+               },
+               "tag": "h2"
+              },
+              {
+               "children": [],
+               "classes": [],
+               "slot": {
+                "kind": "link",
+                "name": "action"
+               },
+               "tag": "a"
+              }
+             ],
+             "classes": [],
+             "tag": "li"
+            }
+           ],
+           "classes": [],
+           "slot": {
+            "kind": "list",
+            "name": "doors"
+           },
+           "tag": "ul"
+          }
+         ],
+         "classes": [],
+         "tag": "section"
+        }
+       ],
+       "values": {
+        "doors": [
+         {
+          "action": {
+           "href": "/gallery",
+           "label": "See Series",
+           "page_id": null,
+           "target_type": "external_url"
+          },
+          "photo": {
+           "alt": "The Perfect Aim of Fate",
+           "link": null,
+           "path": "/media/sites/7ef3d988-d249-41a8-afbd-12455276b1cd/images/home/webp/the-perfect-aim-of-fate-12a723cb925149ac93f2bd981a5303e5.webp",
+           "shape": "natural",
+           "source": "path",
+           "thumb_path": "/media/sites/7ef3d988-d249-41a8-afbd-12455276b1cd/images/home/thumbs/the-perfect-aim-of-fate-12a723cb925149ac93f2bd981a5303e5-thumb.webp"
+          },
+          "title": "Series"
+         },
+         {
+          "action": {
+           "href": "/writing",
+           "label": "See Writing",
+           "page_id": null,
+           "target_type": "external_url"
+          },
+          "photo": {
+           "alt": "Gap Between Sadness and Despair",
+           "link": null,
+           "path": "/media/sites/7ef3d988-d249-41a8-afbd-12455276b1cd/images/home/webp/gap-between-sadness-and-despair-3d5d3b106afe47be9efb2b5dc76cff70.webp",
+           "shape": "natural",
+           "source": "path",
+           "thumb_path": "/media/sites/7ef3d988-d249-41a8-afbd-12455276b1cd/images/home/thumbs/gap-between-sadness-and-despair-3d5d3b106afe47be9efb2b5dc76cff70-thumb.webp"
+          },
+          "title": "Writing"
+         },
+         {
+          "action": {
+           "href": "/contact",
+           "label": "See Contact",
+           "page_id": null,
+           "target_type": "external_url"
+          },
+          "photo": {
+           "alt": "Icarus",
+           "link": null,
+           "path": "/media/sites/7ef3d988-d249-41a8-afbd-12455276b1cd/images/home/webp/icarus-f1a9509bd67c47e395f89904af3e463d.webp",
+           "shape": "natural",
+           "source": "path",
+           "thumb_path": "/media/sites/7ef3d988-d249-41a8-afbd-12455276b1cd/images/home/thumbs/icarus-f1a9509bd67c47e395f89904af3e463d-thumb.webp"
+          },
+          "title": "Contact"
+         },
+         {
+          "action": {
+           "href": "/about",
+           "label": "See About",
+           "page_id": null,
+           "target_type": "external_url"
+          },
+          "photo": {
+           "alt": "Wendy Foster",
+           "link": null,
+           "path": "/media/sites/7ef3d988-d249-41a8-afbd-12455276b1cd/images/home/webp/wendy-foster-8e6fe317b36a4f19bafb0a2813780e0c.webp",
+           "shape": "natural",
+           "source": "path",
+           "thumb_path": "/media/sites/7ef3d988-d249-41a8-afbd-12455276b1cd/images/home/thumbs/wendy-foster-8e6fe317b36a4f19bafb0a2813780e0c-thumb.webp"
+          },
+          "title": "About"
+         }
+        ]
+       }
+      },
+      "id": "import_0",
+      "layout": "slot_section.doorways",
+      "settings": {
+       "variant": "default"
+      },
+      "type": "slot_section"
+     }
+    ]
+   },
+   "created_at": "2026-12-30T18:22:47.719061+00:00",
+   "id": 182,
+   "nav_label": null,
+   "nav_order": null,
+   "nav_parent_id": null,
+   "path": "/",
+   "published": true,
+   "seo_description": "Series Writing Contact About",
+   "seo_title": "Wendy Foster Creative",
+   "show_children_as_dropdown": true,
+   "show_in_nav": false,
+   "template": "home",
+   "title": "Home",
+   "updated_at": "2026-12-30T18:22:47.755348+00:00"
+  },
+  {
+   "content": {
+    "display": {
+     "layout_variant": "grid",
+     "show_collection": false,
+     "show_description": false,
+     "show_materials": false,
+     "show_price": true,
+     "show_title": true
+    },
+    "links": [],
+    "page_header": {
+     "eyebrow": "",
+     "heading": "Series",
+     "intro": ""
+    },
+    "show_page_header": true,
+    "source": {
+     "collection": "",
+     "media_role": "media_image",
+     "mode": "filtered"
+    }
+   },
+   "created_at": "2026-12-30T18:22:47.723323+00:00",
+   "id": 183,
+   "nav_label": "Series",
+   "nav_order": 0,
+   "nav_parent_id": null,
+   "path": "/gallery",
+   "published": true,
+   "seo_description": "Series: 5 pictures by Wendy Foster Creative.",
+   "seo_title": "Series | Wendy Foster Creative",
+   "show_children_as_dropdown": true,
+   "show_in_nav": true,
+   "template": "media",
+   "title": "Series",
+   "updated_at": "2026-12-30T18:22:47.755351+00:00"
+  },
+  {
+   "content": {
+    "display": {
+     "layout_variant": "grid",
+     "show_collection": false,
+     "show_description": false,
+     "show_materials": false,
+     "show_price": true,
+     "show_title": true
+    },
+    "links": [],
+    "page_header": {
+     "eyebrow": "",
+     "heading": "Unspoken",
+     "intro": ""
+    },
+    "show_page_header": true,
+    "source": {
+     "collection": "",
+     "media_role": "media_image",
+     "mode": "filtered"
+    }
+   },
+   "created_at": "2026-12-30T18:22:47.726126+00:00",
+   "id": 184,
+   "nav_label": null,
+   "nav_order": 0,
+   "nav_parent_id": 183,
+   "path": "/gallery/unspoken",
+   "published": true,
+   "seo_description": "Unspoken: 7 pictures by Wendy Foster Creative.",
+   "seo_title": "Unspoken | Wendy Foster Creative",
+   "show_children_as_dropdown": true,
+   "show_in_nav": false,
+   "template": "media",
+   "title": "Unspoken",
+   "updated_at": "2026-12-30T18:22:47.771618+00:00"
+  },
+  {
+   "content": {
+    "schema": "page.sections.v1",
+    "sections": [
+     {
+      "content": {
+       "css": ":scope { padding-block: var(--site-space-section); }\n.feature { display: grid; gap: var(--site-space-5); align-items: center; max-width: var(--site-container-width); margin-inline: auto; padding-inline: var(--site-space-page-gutter); }\n.feature-photo { width: 100%; height: auto; border-radius: var(--site-radius-card); }\n.feature-copy { display: grid; gap: var(--site-space-3); justify-items: start; }\n@media (--sideways) { .feature { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--site-space-6); } }\n:scope[data-variant=\"soft_band\"] { background-color: color-mix(in srgb, var(--site-color-text) 6%, var(--site-color-bg)); }\n@media (--sideways) { :scope[data-variant=\"photo_right\"] .feature-photo { order: 2; } }",
+       "scoped_css": "[data-slot-section=\"import_0\"] { padding-block: var(--site-space-section) }\n[data-slot-section=\"import_0\"] .feature { display: grid; gap: var(--site-space-5); align-items: center; max-width: var(--site-container-width); margin-inline: auto; padding-inline: var(--site-space-page-gutter) }\n[data-slot-section=\"import_0\"] .feature-photo { width: 100%; height: auto; border-radius: var(--site-radius-card) }\n[data-slot-section=\"import_0\"] .feature-copy { display: grid; gap: var(--site-space-3); justify-items: start }\n@media (min-aspect-ratio: 5/4) and (min-width: 640px) { [data-slot-section=\"import_0\"] .feature { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--site-space-6) } }\n[data-slot-section=\"import_0\"][data-variant=\"soft_band\"] { background-color: color-mix(in srgb, var(--site-color-text) 6%, var(--site-color-bg)) }\n@media (min-aspect-ratio: 5/4) and (min-width: 640px) { [data-slot-section=\"import_0\"][data-variant=\"photo_right\"] .feature-photo { order: 2 } }",
+       "slots": [
+        {
+         "kind": "image",
+         "name": "photo"
+        },
+        {
+         "kind": "text",
+         "name": "eyebrow"
+        },
+        {
+         "kind": "text",
+         "name": "title"
+        },
+        {
+         "kind": "rich_text",
+         "name": "story"
+        },
+        {
+         "kind": "link",
+         "name": "action"
+        }
+       ],
+       "source": "<section class=\"feature\">\n  <img class=\"feature-photo fm-picture\" data-slot=\"photo\" data-kind=\"image\">\n  <div class=\"feature-copy fm-after\">\n    <p class=\"fm-eyebrow\" data-slot=\"eyebrow\" data-kind=\"text\"></p>\n    <h2 class=\"fm-heading-1\" data-slot=\"title\" data-kind=\"text\"></h2>\n    <div class=\"fm-prose\" data-slot=\"story\" data-kind=\"rich_text\"></div>\n    <a class=\"fm-button\" data-slot=\"action\" data-kind=\"link\"></a>\n  </div>\n</section>",
+       "tree": [
+        {
+         "children": [
+          {
+           "children": [],
+           "classes": [
+            "feature-photo",
+            "fm-picture"
+           ],
+           "slot": {
+            "kind": "image",
+            "name": "photo"
+           },
+           "tag": "img"
+          },
+          {
+           "children": [
+            {
+             "children": [],
+             "classes": [
+              "fm-eyebrow"
+             ],
+             "slot": {
+              "kind": "text",
+              "name": "eyebrow"
+             },
+             "tag": "p"
+            },
+            {
+             "children": [],
+             "classes": [
+              "fm-heading-1"
+             ],
+             "slot": {
+              "kind": "text",
+              "name": "title"
+             },
+             "tag": "h2"
+            },
+            {
+             "children": [],
+             "classes": [
+              "fm-prose"
+             ],
+             "slot": {
+              "kind": "rich_text",
+              "name": "story"
+             },
+             "tag": "div"
+            },
+            {
+             "children": [],
+             "classes": [
+              "fm-button"
+             ],
+             "slot": {
+              "kind": "link",
+              "name": "action"
+             },
+             "tag": "a"
+            }
+           ],
+           "classes": [
+            "feature-copy",
+            "fm-after"
+           ],
+           "tag": "div"
+          }
+         ],
+         "classes": [
+          "feature"
+         ],
+         "tag": "section"
+        }
+       ],
+       "values": {
+        "photo": {
+         "alt": "About",
+         "link": null,
+         "path": "/media/sites/7ef3d988-d249-41a8-afbd-12455276b1cd/images/content/webp/about-aa59c8ec1209486ebc254cb6ceaffd84.webp",
+         "shape": "natural",
+         "source": "path",
+         "thumb_path": "/media/sites/7ef3d988-d249-41a8-afbd-12455276b1cd/images/content/thumbs/about-aa59c8ec1209486ebc254cb6ceaffd84-thumb.webp"
+        },
+        "story": "For as long as I can remember, I’ve been doing art. It's just a part of who I am. At times it has gotten pushed aside by life, but after 50 years, I’m accepting it is my life.\n\nAfter the requisite 20 years of experimenting with every media from finger paints to oils, I found my true passion in printmaking. I created hundreds, if not more, abstract monotypes. I loved it. But printmaking is hard work: lots of heavy things, lots of chemicals. I’ve taken a break from it but the smell of a jar of litho ink still gets my head rolling. I still have my press and I’m contemplating a soy based ink workshop. Stay tuned.\n\nIt's probably that printmaking foundation that has me working in series. I create bodies of work, all of a similar nuance. Sometimes it feels like a disconnect between one series and the next. Mostly it just me running down some rabbit hole trying to figure out what speaks to me and what doesn’t.\n\nThe creation process is still alive and I’m currently enchanted with a gray scale series called Unspoken.",
+        "title": "Artist Statement"
+       }
+      },
+      "id": "import_0",
+      "layout": "slot_section.feature_split",
+      "settings": {
+       "variant": "photo_left"
+      },
+      "type": "slot_section"
+     }
+    ],
+    "show_page_header": true
+   },
+   "created_at": "2026-12-30T18:22:47.732743+00:00",
+   "id": 186,
+   "nav_label": "About",
+   "nav_order": 1,
+   "nav_parent_id": null,
+   "path": "/about",
+   "published": true,
+   "seo_description": "Artist Statement For as long as I can remember, I’ve been doing art. It's just a part of who I am. At times it has gotten pushed aside by life, but after 50",
+   "seo_title": "About | Wendy Foster Creative",
+   "show_children_as_dropdown": true,
+   "show_in_nav": true,
+   "template": "content",
+   "title": "About",
+   "updated_at": "2026-12-30T18:22:47.755353+00:00"
+  },
+  {
+   "content": {
+    "display": {
+     "layout_variant": "grid",
+     "show_collection": false,
+     "show_description": false,
+     "show_materials": false,
+     "show_price": true,
+     "show_title": true
+    },
+    "links": [],
+    "page_header": {
+     "eyebrow": "",
+     "heading": "Larger than Life",
+     "intro": ""
+    },
+    "show_page_header": true,
+    "source": {
+     "collection": "",
+     "media_role": "media_image",
+     "mode": "filtered"
+    }
+   },
+   "created_at": "2026-12-30T18:22:47.729030+00:00",
+   "id": 185,
+   "nav_label": null,
+   "nav_order": 1,
+   "nav_parent_id": 183,
+   "path": "/gallery/larger-than-life",
+   "published": true,
+   "seo_description": "Larger than Life: 6 pictures by Wendy Foster Creative.",
+   "seo_title": "Larger than Life | Wendy Foster Creative",
+   "show_children_as_dropdown": true,
+   "show_in_nav": false,
+   "template": "media",
+   "title": "Larger than Life",
+   "updated_at": "2026-12-30T18:22:47.776753+00:00"
+  },
+  {
+   "content": {
+    "schema": "page.sections.v1",
+    "sections": [
+     {
+      "content": {
+       "css": ":scope { padding-block: var(--site-space-section); }\n.visit { display: grid; gap: var(--site-space-5); align-items: center; max-width: var(--site-container-width); margin-inline: auto; padding-inline: var(--site-space-page-gutter); }\n.visit-photo { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; object-position: center 30%; border-radius: var(--site-radius-card); }\n.visit-copy { display: grid; gap: var(--site-space-5); justify-items: start; }\n.visit-head { display: grid; gap: var(--site-space-2); max-width: 40rem; }\n.visit-details { display: grid; gap: var(--site-space-4); width: 100%; }\n.visit-block { display: grid; gap: var(--site-space-1); align-content: start; }\n.visit-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--site-color-text); text-decoration: underline; text-underline-offset: 0.25em; overflow-wrap: anywhere; }\n.visit-text { margin: 0; line-height: 1.6; }\n@media (--tablet-up) { .visit-details { grid-template-columns: repeat(3, minmax(0, 1fr)); } }\n@media (--sideways) { :scope[data-variant=\"beside_photo\"] .visit { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--site-space-6); } }\n@media (--sideways) { :scope[data-variant=\"beside_photo\"] .visit-details { grid-template-columns: minmax(0, 1fr); } }\n:scope[data-variant=\"panel\"] .visit-photo { display: none; }\n:scope[data-variant=\"panel\"] .visit-copy { padding: var(--site-space-5); border-radius: var(--site-radius-card); background-color: color-mix(in srgb, var(--site-color-text) 6%, var(--site-color-bg)); }\n:scope[data-variant=\"in_a_row\"] .visit-photo { aspect-ratio: 21 / 9; }",
+       "scoped_css": "[data-slot-section=\"import_0\"] { padding-block: var(--site-space-section) }\n[data-slot-section=\"import_0\"] .visit { display: grid; gap: var(--site-space-5); align-items: center; max-width: var(--site-container-width); margin-inline: auto; padding-inline: var(--site-space-page-gutter) }\n[data-slot-section=\"import_0\"] .visit-photo { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; object-position: center 30%; border-radius: var(--site-radius-card) }\n[data-slot-section=\"import_0\"] .visit-copy { display: grid; gap: var(--site-space-5); justify-items: start }\n[data-slot-section=\"import_0\"] .visit-head { display: grid; gap: var(--site-space-2); max-width: 40rem }\n[data-slot-section=\"import_0\"] .visit-details { display: grid; gap: var(--site-space-4); width: 100% }\n[data-slot-section=\"import_0\"] .visit-block { display: grid; gap: var(--site-space-1); align-content: start }\n[data-slot-section=\"import_0\"] .visit-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--site-color-text); text-decoration: underline; text-underline-offset: 0.25em; overflow-wrap: anywhere }\n[data-slot-section=\"import_0\"] .visit-text { margin: 0; line-height: 1.6 }\n@media (min-width: 640px), (min-width: 600px) and (max-aspect-ratio: 5/4) { [data-slot-section=\"import_0\"] .visit-details { grid-template-columns: repeat(3, minmax(0, 1fr)) } }\n@media (min-aspect-ratio: 5/4) and (min-width: 640px) { [data-slot-section=\"import_0\"][data-variant=\"beside_photo\"] .visit { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--site-space-6) } }\n@media (min-aspect-ratio: 5/4) and (min-width: 640px) { [data-slot-section=\"import_0\"][data-variant=\"beside_photo\"] .visit-details { grid-template-columns: minmax(0, 1fr) } }\n[data-slot-section=\"import_0\"][data-variant=\"panel\"] .visit-photo { display: none }\n[data-slot-section=\"import_0\"][data-variant=\"panel\"] .visit-copy { padding: var(--site-space-5); border-radius: var(--site-radius-card); background-color: color-mix(in srgb, var(--site-color-text) 6%, var(--site-color-bg)) }\n[data-slot-section=\"import_0\"][data-variant=\"in_a_row\"] .visit-photo { aspect-ratio: 21 / 9 }",
+       "slots": [
+        {
+         "kind": "image",
+         "name": "photo"
+        },
+        {
+         "kind": "text",
+         "name": "title"
+        },
+        {
+         "kind": "text",
+         "name": "name"
+        },
+        {
+         "kind": "text",
+         "name": "intro"
+        },
+        {
+         "kind": "text",
+         "name": "reach_label"
+        },
+        {
+         "kind": "link",
+         "name": "email"
+        },
+        {
+         "kind": "link",
+         "name": "phone"
+        },
+        {
+         "kind": "text",
+         "name": "address_label"
+        },
+        {
+         "kind": "rich_text",
+         "name": "address"
+        },
+        {
+         "kind": "text",
+         "name": "hours_label"
+        },
+        {
+         "kind": "rich_text",
+         "name": "hours"
+        },
+        {
+         "fields": [
+          {
+           "kind": "link",
+           "name": "link"
+          }
+         ],
+         "kind": "list",
+         "name": "socials"
+        },
+        {
+         "kind": "link",
+         "name": "action"
+        }
+       ],
+       "source": "<section class=\"visit\">\n  <img class=\"visit-photo fm-picture\" data-slot=\"photo\" data-kind=\"image\">\n  <div class=\"visit-copy fm-after\">\n    <header class=\"visit-head\">\n      <h2 class=\"fm-heading-2\" data-slot=\"title\" data-kind=\"text\"></h2>\n      <p class=\"visit-text\" data-slot=\"name\" data-kind=\"text\"></p>\n      <p class=\"fm-lead\" data-slot=\"intro\" data-kind=\"text\"></p>\n    </header>\n    <div class=\"visit-details\">\n      <div class=\"visit-block\">\n        <h3 class=\"fm-eyebrow\" data-slot=\"reach_label\" data-kind=\"text\"></h3>\n        <a class=\"visit-link\" data-slot=\"email\" data-kind=\"link\"></a>\n        <a class=\"visit-link\" data-slot=\"phone\" data-kind=\"link\"></a>\n      </div>\n      <div class=\"visit-block\">\n        <h3 class=\"fm-eyebrow\" data-slot=\"address_label\" data-kind=\"text\"></h3>\n        <p class=\"visit-text\" data-slot=\"address\" data-kind=\"rich_text\"></p>\n      </div>\n      <div class=\"visit-block\">\n        <h3 class=\"fm-eyebrow\" data-slot=\"hours_label\" data-kind=\"text\"></h3>\n        <p class=\"visit-text\" data-slot=\"hours\" data-kind=\"rich_text\"></p>\n      </div>\n    </div>\n    <ul data-slot=\"socials\" data-kind=\"list\">\n      <li><a class=\"visit-link\" data-slot=\"link\" data-kind=\"link\"></a></li>\n    </ul>\n    <a class=\"fm-button\" data-slot=\"action\" data-kind=\"link\"></a>\n  </div>\n</section>",
+       "tree": [
+        {
+         "children": [
+          {
+           "children": [],
+           "classes": [
+            "visit-photo",
+            "fm-picture"
+           ],
+           "slot": {
+            "kind": "image",
+            "name": "photo"
+           },
+           "tag": "img"
+          },
+          {
+           "children": [
+            {
+             "children": [
+              {
+               "children": [],
+               "classes": [
+                "fm-heading-2"
+               ],
+               "slot": {
+                "kind": "text",
+                "name": "title"
+               },
+               "tag": "h2"
+              },
+              {
+               "children": [],
+               "classes": [
+                "visit-text"
+               ],
+               "slot": {
+                "kind": "text",
+                "name": "name"
+               },
+               "tag": "p"
+              },
+              {
+               "children": [],
+               "classes": [
+                "fm-lead"
+               ],
+               "slot": {
+                "kind": "text",
+                "name": "intro"
+               },
+               "tag": "p"
+              }
+             ],
+             "classes": [
+              "visit-head"
+             ],
+             "tag": "header"
+            },
+            {
+             "children": [
+              {
+               "children": [
+                {
+                 "children": [],
+                 "classes": [
+                  "fm-eyebrow"
+                 ],
+                 "slot": {
+                  "kind": "text",
+                  "name": "reach_label"
+                 },
+                 "tag": "h3"
+                },
+                {
+                 "children": [],
+                 "classes": [
+                  "visit-link"
+                 ],
+                 "slot": {
+                  "kind": "link",
+                  "name": "email"
+                 },
+                 "tag": "a"
+                },
+                {
+                 "children": [],
+                 "classes": [
+                  "visit-link"
+                 ],
+                 "slot": {
+                  "kind": "link",
+                  "name": "phone"
+                 },
+                 "tag": "a"
+                }
+               ],
+               "classes": [
+                "visit-block"
+               ],
+               "tag": "div"
+              },
+              {
+               "children": [
+                {
+                 "children": [],
+                 "classes": [
+                  "fm-eyebrow"
+                 ],
+                 "slot": {
+                  "kind": "text",
+                  "name": "address_label"
+                 },
+                 "tag": "h3"
+                },
+                {
+                 "children": [],
+                 "classes": [
+                  "visit-text"
+                 ],
+                 "slot": {
+                  "kind": "rich_text",
+                  "name": "address"
+                 },
+                 "tag": "p"
+                }
+               ],
+               "classes": [
+                "visit-block"
+               ],
+               "tag": "div"
+              },
+              {
+               "children": [
+                {
+                 "children": [],
+                 "classes": [
+                  "fm-eyebrow"
+                 ],
+                 "slot": {
+                  "kind": "text",
+                  "name": "hours_label"
+                 },
+                 "tag": "h3"
+                },
+                {
+                 "children": [],
+                 "classes": [
+                  "visit-text"
+                 ],
+                 "slot": {
+                  "kind": "rich_text",
+                  "name": "hours"
+                 },
+                 "tag": "p"
+                }
+               ],
+               "classes": [
+                "visit-block"
+               ],
+               "tag": "div"
+              }
+             ],
+             "classes": [
+              "visit-details"
+             ],
+             "tag": "div"
+            },
+            {
+             "children": [
+              {
+               "children": [
+                {
+                 "children": [],
+                 "classes": [
+                  "visit-link"
+                 ],
+                 "slot": {
+                  "kind": "link",
+                  "name": "link"
+                 },
+                 "tag": "a"
+                }
+               ],
+               "classes": [],
+               "tag": "li"
+              }
+             ],
+             "classes": [],
+             "slot": {
+              "kind": "list",
+              "name": "socials"
+             },
+             "tag": "ul"
+            },
+            {
+             "children": [],
+             "classes": [
+              "fm-button"
+             ],
+             "slot": {
+              "kind": "link",
+              "name": "action"
+             },
+             "tag": "a"
+            }
+           ],
+           "classes": [
+            "visit-copy",
+            "fm-after"
+           ],
+           "tag": "div"
+          }
+         ],
+         "classes": [
+          "visit"
+         ],
+         "tag": "section"
+        }
+       ],
+       "values": {
+        "email": {
+         "href": "mailto:wendy@wendyfostercreative.com",
+         "label": "wendy@wendyfostercreative.com",
+         "page_id": null,
+         "target_type": "external_url"
+        }
+       }
+      },
+      "id": "import_0",
+      "layout": "slot_section.contact_visit",
+      "settings": {
+       "variant": "beside_photo"
+      },
+      "type": "slot_section"
+     }
+    ],
+    "show_page_header": true
+   },
+   "created_at": "2026-12-30T18:22:47.741161+00:00",
+   "id": 188,
+   "nav_label": "Contact",
+   "nav_order": 2,
+   "nav_parent_id": null,
+   "path": "/contact",
+   "published": true,
+   "seo_description": "Contact, Wendy Foster Creative.",
+   "seo_title": "Contact | Wendy Foster Creative",
+   "show_children_as_dropdown": true,
+   "show_in_nav": true,
+   "template": "contact",
+   "title": "Contact",
+   "updated_at": "2026-12-30T18:22:47.755355+00:00"
+  },
+  {
+   "content": {
+    "display": {
+     "layout_variant": "grid",
+     "show_collection": false,
+     "show_description": false,
+     "show_materials": false,
+     "show_price": true,
+     "show_title": true
+    },
+    "links": [],
+    "page_header": {
+     "eyebrow": "",
+     "heading": "Botanicals",
+     "intro": ""
+    },
+    "show_page_header": true,
+    "source": {
+     "collection": "",
+     "media_role": "media_image",
+     "mode": "filtered"
+    }
+   },
+   "created_at": "2026-12-30T18:22:47.736271+00:00",
+   "id": 187,
+   "nav_label": null,
+   "nav_order": 2,
+   "nav_parent_id": 183,
+   "path": "/gallery/botanicals",
+   "published": true,
+   "seo_description": "Botanicals: 9 pictures by Wendy Foster Creative.",
+   "seo_title": "Botanicals | Wendy Foster Creative",
+   "show_children_as_dropdown": true,
+   "show_in_nav": false,
+   "template": "media",
+   "title": "Botanicals",
+   "updated_at": "2026-12-30T18:22:47.784286+00:00"
+  },
+  {
+   "content": {
+    "display": {
+     "layout_variant": "grid",
+     "show_collection": false,
+     "show_description": false,
+     "show_materials": false,
+     "show_price": true,
+     "show_title": true
+    },
+    "links": [],
+    "page_header": {
+     "eyebrow": "",
+     "heading": "King of the Road",
+     "intro": ""
+    },
+    "show_page_header": true,
+    "source": {
+     "collection": "",
+     "media_role": "media_image",
+     "mode": "filtered"
+    }
+   },
+   "created_at": "2026-12-30T18:22:47.743944+00:00",
+   "id": 189,
+   "nav_label": null,
+   "nav_order": 3,
+   "nav_parent_id": 183,
+   "path": "/gallery/king-of-the-road",
+   "published": true,
+   "seo_description": "King of the Road: 6 pictures by Wendy Foster Creative.",
+   "seo_title": "King of the Road | Wendy Foster Creative",
+   "show_children_as_dropdown": true,
+   "show_in_nav": false,
+   "template": "media",
+   "title": "King of the Road",
+   "updated_at": "2026-12-30T18:22:47.792573+00:00"
+  },
+  {
+   "content": {
+    "schema": "page.sections.v1",
+    "sections": [
+     {
+      "content": {
+       "css": ":scope { padding-block: var(--site-space-6); }\n.text { display: grid; gap: var(--site-space-4); max-width: var(--site-container-width); margin-inline: auto; padding-inline: var(--site-space-page-gutter); }\n.text-head { display: grid; gap: var(--site-space-2); max-width: 40rem; }\n.text-body { max-width: 65ch; }\n:scope[data-variant=\"centered\"] .text { justify-items: center; text-align: center; }\n:scope[data-variant=\"centered\"] .text-head { justify-items: center; }\n@media (--sideways) {\n  :scope[data-variant=\"title_beside\"] .text { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--site-space-6); align-items: start; }\n}\n:scope[data-variant=\"article\"] .text { max-width: var(--site-content-width); }\n:scope[data-variant=\"article\"] .text-head { max-width: none; }\n:scope[data-variant=\"article\"] .text-head :is(h1, h2) { font-size: var(--site-text-h1); letter-spacing: -0.035em; line-height: 1.1; }\n:scope[data-variant=\"article\"] .text-body { line-height: 1.8; }",
+       "scoped_css": "[data-slot-section=\"import_0\"] { padding-block: var(--site-space-6) }\n[data-slot-section=\"import_0\"] .text { display: grid; gap: var(--site-space-4); max-width: var(--site-container-width); margin-inline: auto; padding-inline: var(--site-space-page-gutter) }\n[data-slot-section=\"import_0\"] .text-head { display: grid; gap: var(--site-space-2); max-width: 40rem }\n[data-slot-section=\"import_0\"] .text-body { max-width: 65ch }\n[data-slot-section=\"import_0\"][data-variant=\"centered\"] .text { justify-items: center; text-align: center }\n[data-slot-section=\"import_0\"][data-variant=\"centered\"] .text-head { justify-items: center }\n@media (min-aspect-ratio: 5/4) and (min-width: 640px) { [data-slot-section=\"import_0\"][data-variant=\"title_beside\"] .text { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--site-space-6); align-items: start } }\n[data-slot-section=\"import_0\"][data-variant=\"article\"] .text { max-width: var(--site-content-width) }\n[data-slot-section=\"import_0\"][data-variant=\"article\"] .text-head { max-width: none }\n[data-slot-section=\"import_0\"][data-variant=\"article\"] .text-head :is(h1, [data-slot-section=\"import_0\"] h2) { font-size: var(--site-text-h1); letter-spacing: -0.035em; line-height: 1.1 }\n[data-slot-section=\"import_0\"][data-variant=\"article\"] .text-body { line-height: 1.8 }",
+       "slots": [
+        {
+         "kind": "text",
+         "name": "eyebrow"
+        },
+        {
+         "kind": "text",
+         "name": "title"
+        },
+        {
+         "kind": "rich_text",
+         "name": "body"
+        }
+       ],
+       "source": "<section class=\"text\">\n  <header class=\"text-head\">\n    <p class=\"fm-eyebrow\" data-slot=\"eyebrow\" data-kind=\"text\"></p>\n    <h2 class=\"fm-heading-2\" data-slot=\"title\" data-kind=\"text\"></h2>\n  </header>\n  <div class=\"fm-prose text-body\" data-slot=\"body\" data-kind=\"rich_text\"></div>\n</section>",
+       "tree": [
+        {
+         "children": [
+          {
+           "children": [
+            {
+             "children": [],
+             "classes": [
+              "fm-eyebrow"
+             ],
+             "slot": {
+              "kind": "text",
+              "name": "eyebrow"
+             },
+             "tag": "p"
+            },
+            {
+             "children": [],
+             "classes": [
+              "fm-heading-2"
+             ],
+             "slot": {
+              "kind": "text",
+              "name": "title"
+             },
+             "tag": "h2"
+            }
+           ],
+           "classes": [
+            "text-head"
+           ],
+           "tag": "header"
+          },
+          {
+           "children": [],
+           "classes": [
+            "fm-prose",
+            "text-body"
+           ],
+           "slot": {
+            "kind": "rich_text",
+            "name": "body"
+           },
+           "tag": "div"
+          }
+         ],
+         "classes": [
+          "text"
+         ],
+         "tag": "section"
+        }
+       ],
+       "values": {
+        "body": "I have always been driven by two passions: visual art and creative writing. For years, I saw them as separate forms of creativity. But after meeting artists who painted and worked with clay, and writers who created advertising copy and poetry, I realized that my writing and art are one creative practice expressed in two forms.\n\nI am a writer and I am an artist and like a good relationship, the two endeavors feed and nurture each other giving one space when they need it and balance the strength of the other."
+       }
+      },
+      "id": "import_0",
+      "layout": "slot_section.text",
+      "settings": {
+       "variant": "left"
+      },
+      "type": "slot_section"
+     }
+    ],
+    "show_page_header": true
+   },
+   "created_at": "2026-12-30T18:22:47.746997+00:00",
+   "id": 190,
+   "nav_label": "Writing",
+   "nav_order": 3,
+   "nav_parent_id": null,
+   "path": "/writing",
+   "published": true,
+   "seo_description": "I have always been driven by two passions: visual art and creative writing. For years, I saw them as separate forms of creativity. But after meeting artists who",
+   "seo_title": "Writing | Wendy Foster Creative",
+   "show_children_as_dropdown": true,
+   "show_in_nav": true,
+   "template": "content",
+   "title": "Writing",
+   "updated_at": "2026-12-30T18:22:47.755356+00:00"
+  },
+  {
+   "content": {
+    "display": {
+     "layout_variant": "grid",
+     "show_collection": false,
+     "show_description": false,
+     "show_materials": false,
+     "show_price": true,
+     "show_title": true
+    },
+    "links": [],
+    "page_header": {
+     "eyebrow": "",
+     "heading": "Hope Dies Last",
+     "intro": ""
+    },
+    "show_page_header": true,
+    "source": {
+     "collection": "",
+     "media_role": "media_image",
+     "mode": "filtered"
+    }
+   },
+   "created_at": "2026-12-30T18:22:47.749212+00:00",
+   "id": 191,
+   "nav_label": null,
+   "nav_order": 4,
+   "nav_parent_id": 183,
+   "path": "/gallery/hope-dies-last",
+   "published": true,
+   "seo_description": "Hope Dies Last: 2 pictures by Wendy Foster Creative.",
+   "seo_title": "Hope Dies Last | Wendy Foster Creative",
+   "show_children_as_dropdown": true,
+   "show_in_nav": false,
+   "template": "media",
+   "title": "Hope Dies Last",
+   "updated_at": "2026-12-30T18:22:47.799903+00:00"
+  }
+ ],
+ "site": {
+  "id": 7,
+  "identity": {
+   "logo_alt_text": "Wendy Foster Creative",
+   "logo_media_key": "branding-logo-wendy-foster-creative-logo-horizontal-lg-d69aef32234040658e6ed8bd12ad58b3",
+   "logo_path": "/media/sites/7ef3d988-d249-41a8-afbd-12455276b1cd/images/logo/webp/branding-logo-wendy-foster-creative-logo-horizontal-lg-d69aef32234040658e6ed8bd12ad58b3.webp",
+   "logo_thumb_path": "/media/sites/7ef3d988-d249-41a8-afbd-12455276b1cd/images/logo/thumbs/branding-logo-wendy-foster-creative-logo-horizontal-lg-d69aef32234040658e6ed8bd12ad58b3-thumb.webp",
+   "look": "own",
+   "site_name": "Wendy Foster Creative",
+   "tagline": null
+  },
+  "seo_defaults": {
+   "description": "Series Writing Contact About",
+   "title": "Wendy Foster Creative"
+  },
+  "theme": {
+   "colors": {
+    "button": {
+     "bg": "#8a5a3b",
+     "bg_hover": "#754c32",
+     "text": "#ffffff",
+     "text_hover": "#ffffff"
+    },
+    "footer": {
+     "bg": "#18181b",
+     "border": "#3f3f46",
+     "text": "#f4f4f5"
+    },
+    "header": {
+     "accent": null,
+     "bg": "#ffffff",
+     "border": "#e4e4e7",
+     "text": "#18181b"
+    },
+    "page": {
+     "bg": "#ffffff",
+     "border": "#dfdede",
+     "panel": "#f1ebe1",
+     "text": "#2a2522",
+     "text_muted": "#6b625a"
+    },
+    "palette": {
+     "accent": "#5f7a61",
+     "background": "#ffffff",
+     "brand": "#8a5a3b",
+     "dark": "#2a2522",
+     "ready_key": null,
+     "soft_text": "#6b625a",
+     "source": "human",
+     "surface": "#f1ebe1",
+     "text": "#2a2522",
+     "worked_out": {
+      "accent_hover": "#516852",
+      "border": "#dfdede",
+      "brand_hover": "#754c32",
+      "on_accent": "#ffffff",
+      "on_brand": "#ffffff",
+      "on_dark": "#ffffff",
+      "soft_tint": "#f2f2f2"
+     }
+    }
+   },
+   "fonts": {
+    "brand": "georgia",
+    "heading": null,
+    "nav": "georgia",
+    "primary": "georgia"
+   },
+   "layout": {
+    "container_width": "76rem",
+    "content_width": "44rem"
+   },
+   "preset_key": null,
+   "radius": {
+    "button": "0.25rem",
+    "card": "0rem",
+    "input": "0.25rem"
+   },
+   "scale": {
+    "contrast": "balanced",
+    "motion": "subtle",
+    "pictures": "whole",
+    "spacing": "comfortable",
+    "text_size": "standard"
+   }
+  },
+  "updated_at": "2026-12-30T18:27:41.809231Z"
+ }
+}

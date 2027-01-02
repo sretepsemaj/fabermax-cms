@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { createServer } from 'vite';
 
 const [temp, fixture] = process.argv.slice(2), root = join(temp,'frontend');
-const data = {...JSON.parse(readFileSync(join(fixture,'cms-live.json'))), header:{}, footer:{show_site_name:true}};
+// Mary's fixture predates saved header and footer settings; other sites keep their real ones in site.json.
+const data = existsSync(join(fixture,'site.json')) ? JSON.parse(readFileSync(join(fixture,'site.json')))
+  : {...JSON.parse(readFileSync(join(fixture,'cms-live.json'))), header:{}, footer:{show_site_name:true}};
 const original = structuredClone(data);
 globalThis.maryInput = data;
 const boundaries = new Map([

@@ -50,7 +50,7 @@ or an area to go to its rules below.
 |                             | [Parts](#parts)                                               | 2 | 2 | 0  | 0 |
 |                             | [Header, footer and menu](#header-footer-and-menu)            | 8 | 8 | 0  | 0 |
 |                             | [The admin](#the-admin)                                       | 4 | 4 | 0  | 0 |
-|                             | [Story card](#story-card)                                     | 5 | 5 | 0  | 0 |
+|                             | [Section cards](#section-cards)                               | 7 | 7 | 0  | 0 |
 |                             | [Picture First only](#picture-first-only)                     | 7 | 6 | 1  | 0 |
 |                             | [Where things live](#where-things-live)                       | 6 | 6 | 0  | 0 |
 |                             | [The FaberMax app's look](#the-fabermax-apps-look)            | 3 | 3 | 0  | 0 |
@@ -751,9 +751,9 @@ History, newest first:
 - 2026-12-17 [DES-ADM-3](#des-adm-3) Built (fab-fmcms-47, @6b2a0e3923a3): Put the translated FaberMax mark in the fixed admin shell and leave the site name on Home.
 - 2026-12-17 [DES-ADM-4](#des-adm-4) Built (fab-fmcms-47, @13acf8435280): Share ordered page rows with Site Profile and reserve suggestion redraws for confirmed empty sites.
 
-#### Story card
+#### Section cards
 
-Written in [designs.md, Story card](frontend/src/site/designs.md#story-card).
+Written in [designs.md, Section cards](frontend/src/site/designs.md#section-cards).
 
 | Clause | Hash | Status | Summary | Code |
 |---|---|---|---|---|
@@ -762,6 +762,8 @@ Written in [designs.md, Story card](frontend/src/site/designs.md#story-card).
 | <a id="des-crd-3"></a>[DES-CRD-3](frontend/src/site/designs.md#des-crd-3) | `554d4351bf17` | Current | The story card sets its own picture size and side. | [StorySection](frontend/src/site/page-kinds/content/index.ts), [sceneLookStyles](frontend/src/site/page-kinds/content/story.ts), [renderContentStory](frontend/src/site/page-kinds/content/story.ts), [mapSections](frontend/src/site/read/sections.ts) |
 | <a id="des-crd-4"></a>[DES-CRD-4](frontend/src/site/designs.md#des-crd-4) | `81c464aed38a` | Current | The story card sets how its words look. | [mapSections](frontend/src/site/read/sections.ts), [StorySection](frontend/src/site/page-kinds/content/index.ts), [wordClasses](frontend/src/site/page-kinds/content/words.ts), [renderContentStory](frontend/src/site/page-kinds/content/story.ts) |
 | <a id="des-crd-5"></a>[DES-CRD-5](frontend/src/site/designs.md#des-crd-5) | `581a52c433b8` | Current | Black and white are always one click away. | — |
+| <a id="des-crd-6"></a>[DES-CRD-6](frontend/src/site/designs.md#des-crd-6) | `2fb14b19e28e` | Current | The doors card reads in the story card's order. | [renderDoorways](frontend/src/site/page-kinds/home/doors.ts) |
+| <a id="des-crd-7"></a>[DES-CRD-7](frontend/src/site/designs.md#des-crd-7) | `f4e54cbd8b51` | Current | The doors card sets where the doors sit. | [doorsPosition](frontend/src/site/page-kinds/home/doors.ts), [renderDoorways](frontend/src/site/page-kinds/home/doors.ts), [renderSitePage](frontend/src/site/route.ts) |
 
 History, newest first:
 
@@ -809,7 +811,7 @@ Written in [designs.md, Where things live](frontend/src/site/designs.md#where-th
 | <a id="des-org-2"></a>[DES-ORG-2](frontend/src/site/designs.md#des-org-2) | `a808071bc043` | Current | Folders in site/ say what they draw. | [renderSitePage](frontend/src/site/route.ts), [fromCms](frontend/src/site/read/cms.ts), [renderHome](frontend/src/site/page-kinds/home/index.ts), [pictureFirst](frontend/src/site/style/index.ts) |
 | <a id="des-org-3"></a>[DES-ORG-3](frontend/src/site/designs.md#des-org-3) | `d257ab99b01a` | Current | Folders in admin/ match the tiles on admin Home. | [homeTiles](frontend/src/admin/home/tiles.ts) |
 | <a id="des-org-4"></a>[DES-ORG-4](frontend/src/site/designs.md#des-org-4) | `65de0e8d6f8e` | Current | No dead code. | — |
-| <a id="des-org-5"></a>[DES-ORG-5](frontend/src/site/designs.md#des-org-5) | `7e783704d1a6` | Current | One living drawing check instead of frozen copies. | — |
+| <a id="des-org-5"></a>[DES-ORG-5](frontend/src/site/designs.md#des-org-5) | `14d46d10ab44` | Current | One living drawing check instead of frozen copies. | — |
 | <a id="des-org-6"></a>[DES-ORG-6](frontend/src/site/designs.md#des-org-6) | `a9c2931f134d` | Current | READMEs are maps. | — |
 
 History, newest first:

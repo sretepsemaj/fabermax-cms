@@ -9,7 +9,7 @@ const chromium = pw.chromium ?? pw.default?.chromium;
 import {createServer} from 'vite';
 import {bounded} from '../../../site/screens/screen-helper.ts';
 
-test('DES-HOM-2 DES-GAL-5: real editor, picture chooser, action, persisted reload and strict backend', {timeout:300000}, async()=>{
+test('DES-HOM-2 DES-GAL-5 DES-CRD-6 DES-CRD-7: real editor, picture chooser, action, persisted reload and strict backend', {timeout:300000}, async()=>{
  const tmp=mkdtempSync('/tmp/doors-editor-'),repo=join(tmp,'repo'),root=join(repo,'frontend');
  cpSync(fileURLToPath(new URL('../../../../../',import.meta.url)),repo,{recursive:true,filter:p=>!['node_modules','dist','.astro','.git','__pycache__','data'].includes(basename(p))});
  for(const d of ['home','cache','tmp'])mkdirSync(join(tmp,d));
@@ -42,7 +42,9 @@ test('DES-HOM-2 DES-GAL-5: real editor, picture chooser, action, persisted reloa
    await route.fulfill({status:200,contentType:extname(file)==='.js'?'text/javascript':extname(file)==='.css'?'text/css':'text/html',body});
   }),'routes');
   const page=await bounded(context.newPage(),'page'),errors=[];page.on('pageerror',e=>errors.push(e.message));
-  async function go(key){await page.goto('http://fixture.test/'+key+'/',{waitUntil:'load'});if(key.endsWith('home'))await page.waitForFunction(()=>document.querySelector('[data-page-sections-editor]')?.dataset.initialized==='true');}
+  async function go(key){await page.goto('http://fixture.test/'+key+'/',{waitUntil:'load'});if(key.endsWith('home')){await page.waitForFunction(()=>document.querySelector('[data-page-sections-editor]')?.dataset.initialized==='true');
+   // The doors card opens from its bar, like the story card.
+   const bar=page.locator('[data-page-section] [data-story-toggle]');if(await bar.count()&&(await bar.getAttribute('aria-expanded'))!=='true')await bar.click();}}
   async function submit(key){
    const entries=await bounded(page.evaluate(()=>{const f=document.querySelector('form[action="/admin/action/pages/update"]');f.addEventListener('submit',e=>e.preventDefault(),{once:true});f.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));return [...new FormData(f).entries()];}),'form submit');
    const body=new FormData();for(const[k,v]of entries)body.append(k,v);
@@ -72,6 +74,29 @@ test('DES-HOM-2 DES-GAL-5: real editor, picture chooser, action, persisted reloa
   let content=await submit('pf-home');assert.equal(values(content).length,2);
   for(let i=0;i<2;i++){const d=values(content)[i];assert.equal(d.photo.path,images[i].file_path);assert.equal(d.photo.alt,'Edited alt '+i);assert.equal(d.title,'Door '+i);assert.equal(d.action.label,'Enter '+i);assert.equal(d.action.href,i%2?'https://outside.example/door-'+i:'/work/studies');}
   build();await go('pf-home');assert.deepEqual(values(await submit('pf-home')),values(content));
+  // DES-CRD-6: the doors card reads like the story card: a bar, Doors, then Look; no technical names.
+  const card=page.locator('[data-page-section]').filter({has:page.locator('[data-slot-value="doors"]')});
+  assert.deepEqual(await card.getByRole('heading').allTextContents(),['Doors','Look']);
+  assert.match(await card.locator('[data-story-toggle]').innerText(),/1\. Doors/);
+  assert.doesNotMatch(await card.innerText(),/Section ID|doorways|slot_section|Ready-made layout|Custom layout|Template/);
+  for(const name of ['Move up','Move down','Delete'])assert.ok(await card.getByRole('button',{name,exact:true}).isVisible(),name);
+  for(const name of ['Choose','Change','Remove'])assert.ok(await doors().nth(0).getByRole('button',{name,exact:true}).isVisible(),name);
+  // DES-CRD-7: Doors position, Same as site first, saved only when chosen, kept on reload with every door.
+  const position=card.locator('[data-story-choice="doors_position"]');
+  assert.deepEqual(await position.locator('option').allTextContents(),['Same as site','Centre','Low']);
+  assert.equal(await position.inputValue(),'');
+  const settings=c=>c.sections.find(s=>s.layout==='slot_section.doorways').settings;
+  assert.ok(!('doors_position' in settings(await submit('pf-home'))));
+  for(const choice of ['centre','low']){
+   await position.selectOption(choice);const chosen=await submit('pf-home');
+   assert.equal(settings(chosen).doors_position,choice);assert.deepEqual(values(chosen),values(content));
+   build();await go('pf-home');
+   assert.equal(await page.locator('[data-story-choice="doors_position"]').inputValue(),choice);
+   assert.deepEqual(values(await submit('pf-home')),values(content));
+  }
+  await page.locator('[data-story-choice="doors_position"]').selectOption('');content=await submit('pf-home');
+  assert.ok(!('doors_position' in settings(content)));
+  build();await go('pf-home');assert.deepEqual(values(await submit('pf-home')),values(content));
   assert.equal(await page.locator('[data-template-select] option[value="slot:slot_section.doorways"]').isDisabled(),true);
   for(let i=2;i<4;i++){await add();await fill(i);}
   assert.equal(await page.locator('[data-slot-value="doors"] > [data-slot-list-action="add"]').isDisabled(),true);
@@ -90,6 +115,6 @@ test('DES-HOM-2 DES-GAL-5: real editor, picture chooser, action, persisted reloa
   await go('classic-media');assert.equal(await page.getByLabel('Opens as',{exact:true}).inputValue(),'gallery');const classic=await submit('classic-media');assert.equal(classic.display.layout_variant,'flow');assert.ok(!('opens_as'in classic));
   assert.deepEqual(errors,[]);await bounded(context.close(),'context close');
   // Real HTTP and service refusal, not an editor-only safety assertion.
-  run(['python','-m','pytest','tests/services/cms_pages/test_doorways_grid.py','-q'],join(repo,'backend'),90000);
+  run(['python','-m','pytest','tests/services/cms_pages/test_doorways_grid.py','tests/services/cms_pages/test_doors_position.py','-q'],join(repo,'backend'),90000);
  }finally{if(browser)await bounded(browser.close(),'browser close');if(vite)await bounded(vite.close(),'vite close');delete globalThis.__doorEditor;rmSync(tmp,{recursive:true,force:true});}
 });

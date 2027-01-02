@@ -26,18 +26,26 @@ class Calendar(datetime):
 
 
 def build(temp, fixture):
-    mary = json.loads((fixture / 'cms-live.json').read_bytes())
-    mary['site']['identity']['page_design'] = 'picture_first'
-    data = {'site_config': mary['site'], 'site_profile': {}, 'header_nav': {}, 'footer': {'show_site_name': True},
-            'pages': [p for p in mary['pages'] if p['published']], 'media': mary['media'], 'redirects': []}
+    own = fixture / 'site.json'
+    if own.is_file():
+        # Another approved site: its real settings, header and footer (DES-ORG-5).
+        site = json.loads(own.read_bytes())
+        data = {'site_config': site['site'], 'site_profile': {}, 'header_nav': site['header'], 'footer': site['footer'],
+                'pages': [p for p in site['pages'] if p['published']], 'media': site['media'], 'redirects': []}
+    else:
+        mary = json.loads((fixture / 'cms-live.json').read_bytes())
+        mary['site']['identity']['page_design'] = 'picture_first'
+        data = {'site_config': mary['site'], 'site_profile': {}, 'header_nav': {}, 'footer': {'show_site_name': True},
+                'pages': [p for p in mary['pages'] if p['published']], 'media': mary['media'], 'redirects': []}
     settings = ExportBuildSettings(public_site_url='https://static.example', base_path='/folio')
     workspace = temp / 'publish'
     snapshot_dir, public = workspace / 'snapshot', workspace / 'public'
-    run_id = 'mary-fingerprint'
+    run_id = 'mary-fingerprint' if fixture.name == 'mary' else f'{fixture.name}-fingerprint'
     with patch.object(snapshot, 'datetime', Calendar):
         snapshot.write_export_snapshot_files(snapshot=data, snapshot_dir=snapshot_dir, run_id=run_id,
             settings=settings, preflight=ExportPreflightResult(ready=True, summary=ExportPreflightSummary()))
-    fallback = min(fixture.glob('*.webp'))
+    # Sites without picture files in their fixture borrow Mary's first picture for every image.
+    fallback = min(fixture.glob('*.webp'), default=None) or min((fixture.parent / 'mary').glob('*.webp'))
     required = {'README.md', 'export-manifest.json', '.nojekyll'}
     for url in iter_media_urls(data):
         path = urlsplit(url).path

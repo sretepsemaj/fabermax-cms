@@ -6,11 +6,12 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const support = import.meta.dirname;
 const frontend = resolve(support, '../..');
-export const golden = join(frontend, 'tests/site/fixtures/mary/drawn.json');
+export const goldenFor = name => join(frontend, 'tests/site/fixtures', name, 'drawn.json');
+export const golden = goldenFor('mary');
 export const serialize = value => JSON.stringify(value, null, 2) + '\n';
 
 // @clause DES-ORG-5
-export function drawFingerprint() {
+export function drawFingerprint(name = 'mary') {
   const temp = mkdtempSync(join(tmpdir(), 'mary-drawing-'));
   try {
     const backend = join(temp, 'backend'), front = join(temp, 'frontend');
@@ -25,7 +26,7 @@ export function drawFingerprint() {
       PYTHONDONTWRITEBYTECODE:'1', NODE_OPTIONS:`--import=${pathToFileURL(join(support,'mary-calendar.mjs'))}`};
     for (const key of Object.keys(env)) if (key.startsWith('CMS_EXPORT_') || key === 'CMS_LOCAL_DEMO') delete env[key];
     mkdirSync(env.HOME);
-    const fixture = dirname(golden);
+    const fixture = dirname(goldenFor(name));
     for (const [cmd, script] of [[process.execPath,'mary-pages.mjs'], ['python','mary-export.py']]) {
       execFileSync(cmd, [join(support, script), temp, fixture], {cwd:front, env, timeout:180000, stdio:'inherit'});
     }
@@ -40,7 +41,8 @@ export function drawFingerprint() {
 }
 
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
-  const {fingerprint, coverageErrors} = drawFingerprint();
+  const name = process.argv[2] ?? 'mary';
+  const {fingerprint, coverageErrors} = drawFingerprint(name);
   if (coverageErrors.length) throw new Error(coverageErrors.join('\n'));
-  writeFileSync(golden, serialize(fingerprint));
+  writeFileSync(goldenFor(name), serialize(fingerprint));
 }

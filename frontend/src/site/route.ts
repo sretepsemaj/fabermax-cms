@@ -12,7 +12,7 @@ import type { PageHead } from './page-kinds/page-head.ts';
 import { fromCms, featuredPieces } from './read/cms.ts';
 import { renderHome } from './page-kinds/home/index.ts';
 import { homePhotos } from './read/home-photos.ts';
-import { homeDoors, renderDoorways } from './page-kinds/home/doors.ts';
+import { doorsPosition, homeDoors, renderDoorways, type DoorsPosition } from './page-kinds/home/doors.ts';
 import { renderMediaCategory, renderMediaIndex, renderMediaPiece } from './page-kinds/media/index.ts';
 import type { MediaHeaderLink } from './page-kinds/media/header.ts';
 import { renderContentStory } from './page-kinds/content/index.ts';
@@ -41,7 +41,7 @@ export const wordsOnlyHome = (page: CmsPage): boolean => {
 export type SitePageResult = { kind: 'page'; status: 200; html: string } | { kind: 'not_found' } | { kind: 'classic'; reason: string; error: MappingError };
 
 /** Portable CMS routing; only explicit data incompatibilities fall back to Classic.
- * @clause DES-ALL-2, DES-ALL-3, DES-CON-2, DES-GAL-1, DES-GAL-2, DES-GAL-3, DES-GAL-5, DES-HOM-1, DES-HOM-2, DES-HOM-4, DES-LOOK-1, DES-LOOK-3, DES-MAP-1, DES-ORG-1, DES-ORG-2, DES-PCE-2, DES-PRT-2, DES-SUB-1, DES-TTL-1
+ * @clause DES-ALL-2, DES-ALL-3, DES-CON-2, DES-CRD-7, DES-GAL-1, DES-GAL-2, DES-GAL-3, DES-GAL-5, DES-HOM-1, DES-HOM-2, DES-HOM-4, DES-LOOK-1, DES-LOOK-3, DES-MAP-1, DES-ORG-1, DES-ORG-2, DES-PCE-2, DES-PRT-2, DES-SUB-1, DES-TTL-1
  */
 export async function renderSitePage(input: {
   site: SiteConfig; pages: CmsPage[]; media: MediaPublicItem[]; path: string;
@@ -99,12 +99,13 @@ export async function renderSitePage(input: {
     }
     if (page.template === 'home' && input.path === '/') {
       let doors: ReturnType<typeof homeDoors>;
+      let position: DoorsPosition | undefined;
       for (const [index, section] of sectionsOf(page).entries()) {
         if (section.type !== 'slot_section' || section.layout !== 'slot_section.doorways') continue;
         try {
           const selected = homeDoors(section.content?.values, input.media, input.imageUrl ?? (path => path));
           if (selected && doors) throw new MappingError('Home: duplicate doorways selection', { reasonCode: 'invalid_value' });
-          if (selected) doors = selected;
+          if (selected) { doors = selected; position = doorsPosition(section.settings); }
         } catch (error) {
           if (error instanceof MappingError) error.withContext({ sectionPosition: index + 1, ...(section.id != null ? { sectionId: section.id } : {}) });
           throw error;
@@ -126,7 +127,7 @@ export async function renderSitePage(input: {
           throw error;
         }
       }
-      if (doors) return result(renderDoorways(site, doors, options), page);
+      if (doors) return result(renderDoorways(site, doors, options, position), page);
       const fallback = homeFallback(pages);
       if (!chosen && !fallback) throw new MappingError('Home has no usable link or top-level media page', { reasonCode: 'unsafe_link' });
       const link = { homeLinkLabel: chosen?.label ?? 'See the work', homeLinkPath: chosen?.href ?? fallback!.path };
