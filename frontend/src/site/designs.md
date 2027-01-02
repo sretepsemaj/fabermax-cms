@@ -43,7 +43,7 @@ every site (DES-ONE-1); ordinary visitor recovery is governed by DES-ALL-1.
 | [Parts](#parts) | DES-PRT-1, DES-PRT-2 | 2 Current |
 | [Header, footer and menu](#header-footer-and-menu) | DES-HDR-2, DES-HDR-3, DES-FTR-1, DES-FTR-2, DES-FTR-3, DES-MNU-1, DES-MNU-2, DES-HOM-3, DES-KEEP-1 | 8 Current, 1 Superseded |
 | [The admin](#the-admin) | DES-ADM-1, DES-ADM-2, DES-ADM-3, DES-ADM-4 | 4 Current |
-| [Story card](#story-card) | DES-CRD-1, DES-CRD-2, DES-CRD-3, DES-CRD-4, DES-CRD-5 | 5 Current |
+| [Section cards](#section-cards) | DES-CRD-1, DES-CRD-2, DES-CRD-3, DES-CRD-4, DES-CRD-5, DES-CRD-6, DES-CRD-7 | 5 Current, 2 Planned |
 | [Picture First only](#picture-first-only) | DES-ONE-1, DES-ONE-2, DES-ONE-3, DES-ONE-4, DES-ONE-5, DES-ONE-6, DES-ONE-7 | 6 Current, 1 Planned |
 | [Where things live](#where-things-live) | DES-ORG-1, DES-ORG-2, DES-ORG-3, DES-ORG-4, DES-ORG-5, DES-ORG-6 | 6 Current |
 | [The FaberMax app's look](#the-fabermax-apps-look) | DES-APP-1, DES-APP-2, DES-APP-3 | 3 Current |
@@ -1205,10 +1205,19 @@ Site Profile showed 8, without Home.
 
 Status: Current · Implemented by: [frontend/src/admin/pages/admin/allPageRows.ts](../admin/pages/admin/allPageRows.ts) (allPageRows); frontend/src/admin/pages/admin/components/create-page/PageListSection.astro (shared row presentation); frontend/src/admin/site-profile/admin/ProfileScreen.astro and frontend/src/admin/site-profile/admin/components/SiteProfilePage.astro (actual, empty and unavailable states); frontend/src/admin/site-profile/admin/controllers/displayController.ts (suggestionRenderer); frontend/src/admin/site-profile/admin/actions/save.ts (profile-only PUT); `frontend/src/site/route.ts` (the page drawing used by pageDrawingFailures for the shared list’s published-page indicators) · Spans: `frontend/src/admin/pages/admin`, `frontend/src/admin/site-profile/admin`, `frontend/src/pages/admin` · Verified by: `frontend/tests/admin/pages/admin/profile-pages.test.mjs` (complete ordered, nested editor links, draft and hidden galleries, staged and manual redraws, localized empty-site suggestions and profile-only saves); `frontend/tests/admin/pages/admin/seo-list.test.mjs` and `frontend/tests/admin/pages/admin/drawing-notices.test.mjs` (unchanged Pages indicators).
 
-## Story card
+## Section cards
 
 The admin's "Story: photo and words" section card is the first card set out this way; once the
-operator is happy with it, every other section card follows the same order (DES-CRD-1).
+operator is happy with it, every other section card follows the same order (DES-CRD-1). Each card
+gains Look choices of its own over time, every one starting at "Same as site" (DES-CRD-2), so one
+site can differ from another without either changing until its owner chooses.
+
+Where each of the ten section cards stands (update this list whenever a card changes):
+
+- Story: photo and words: set out, with Look (DES-CRD-1 to DES-CRD-5).
+- Doors: next, with Look: Doors position (DES-CRD-6, DES-CRD-7).
+- Text, Call to action, Gallery strip, Scroll collection, Contact and visit, Link list, FAQ,
+  Picture scenes: not yet set out.
 
 ### DES-CRD-1
 
@@ -1291,6 +1300,37 @@ text colour, `#272727`, so the saved choice looked no different from before.
 
 Status: Current · Implemented by: bindStoryColors (`frontend/src/admin/pages/sections/admin/editor/storyColors.ts`) adds missing Black and White dots after the normalized site palette; `frontend/src/site/page-kinds/content/words.ts` consumes the saved words_color unchanged · Spans: `frontend/src/admin/pages` · Verified by: `frontend/tests/admin/pages/admin/story-words.test.mjs` (compiled content and contact cards, phone and desktop dot order and colours, exact-match omission, warning, action saves, reload and reset without site writes).
 
+
+### DES-CRD-6
+
+**The doors card reads in the story card's order.**
+The admin card for a Home's doors MUST follow DES-CRD-1: a top bar with the section's number and
+kind ("1. Doors") and Move up, Move down and Delete; then Doors, one door after another, each with
+its picture (shown large enough to see, with Choose, Change and Remove), title, button words and
+where the button leads, and Add door, Move up, Move down and Remove for each door (one to four,
+DES-HOM-2); then Look (DES-CRD-7). Each part MUST have its name as a heading, and the card MUST
+NOT show section IDs, template keys or other technical names. Saving MUST keep every door as
+before.
+
+*Why:* the operator wants every card to read the same way; the doors card is the second, because
+Joyce's site needs a Look choice on it.
+
+Status: Planned
+
+### DES-CRD-7
+
+**The doors card sets where the doors sit.**
+Look MUST offer "Doors position": Same as site, Centre, Low, following DES-CRD-2. Same as site MUST
+draw the doors exactly as today, just under the header. Centre MUST put the doors in the middle of
+the space between the header and the bottom of the first screen; Low MUST put them at the bottom of
+that space. Where the doors already fill the first screen, as on an upright or sideways phone, the
+position MUST change nothing. The choice MUST be saved with that section only, so each site's doors
+can sit differently, and MUST apply alike on the site, in Preview and in exports.
+
+*Why:* Joyce's doors sit too close to the header; from pictures of all three at five screens on
+2027-01-02 the operator chose Centre for Joyce and Same as site for Wendy.
+
+Status: Planned
 ## Picture First only
 
 ### DES-ONE-1
