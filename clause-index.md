@@ -50,7 +50,7 @@ or an area to go to its rules below.
 |                             | [Parts](#parts)                                               | 2 | 2 | 0  | 0 |
 |                             | [Header, footer and menu](#header-footer-and-menu)            | 8 | 8 | 0  | 0 |
 |                             | [The admin](#the-admin)                                       | 4 | 4 | 0  | 0 |
-|                             | [Section cards](#section-cards)                               | 7 | 5 | 2  | 0 |
+|                             | [Section cards](#section-cards)                               | 7 | 7 | 0  | 0 |
 |                             | [Picture First only](#picture-first-only)                     | 7 | 6 | 1  | 0 |
 |                             | [Where things live](#where-things-live)                       | 6 | 6 | 0  | 0 |
 |                             | [The FaberMax app's look](#the-fabermax-apps-look)            | 3 | 3 | 0  | 0 |
@@ -762,8 +762,8 @@ Written in [designs.md, Section cards](frontend/src/site/designs.md#section-card
 | <a id="des-crd-3"></a>[DES-CRD-3](frontend/src/site/designs.md#des-crd-3) | `554d4351bf17` | Current | The story card sets its own picture size and side. | [StorySection](frontend/src/site/page-kinds/content/index.ts), [sceneLookStyles](frontend/src/site/page-kinds/content/story.ts), [renderContentStory](frontend/src/site/page-kinds/content/story.ts), [mapSections](frontend/src/site/read/sections.ts) |
 | <a id="des-crd-4"></a>[DES-CRD-4](frontend/src/site/designs.md#des-crd-4) | `81c464aed38a` | Current | The story card sets how its words look. | [mapSections](frontend/src/site/read/sections.ts), [StorySection](frontend/src/site/page-kinds/content/index.ts), [wordClasses](frontend/src/site/page-kinds/content/words.ts), [renderContentStory](frontend/src/site/page-kinds/content/story.ts) |
 | <a id="des-crd-5"></a>[DES-CRD-5](frontend/src/site/designs.md#des-crd-5) | `581a52c433b8` | Current | Black and white are always one click away. | — |
-| <a id="des-crd-6"></a>[DES-CRD-6](frontend/src/site/designs.md#des-crd-6) | `2a4b3db34bf0` | Planned | The doors card reads in the story card's order. | — |
-| <a id="des-crd-7"></a>[DES-CRD-7](frontend/src/site/designs.md#des-crd-7) | `8cb1720d1833` | Planned | The doors card sets where the doors sit. | — |
+| <a id="des-crd-6"></a>[DES-CRD-6](frontend/src/site/designs.md#des-crd-6) | `2fb14b19e28e` | Current | The doors card reads in the story card's order. | [renderDoorways](frontend/src/site/page-kinds/home/doors.ts) |
+| <a id="des-crd-7"></a>[DES-CRD-7](frontend/src/site/designs.md#des-crd-7) | `f4e54cbd8b51` | Current | The doors card sets where the doors sit. | [doorsPosition](frontend/src/site/page-kinds/home/doors.ts), [renderDoorways](frontend/src/site/page-kinds/home/doors.ts), [renderSitePage](frontend/src/site/route.ts) |
 
 History, newest first:
 

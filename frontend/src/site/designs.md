@@ -43,7 +43,7 @@ every site (DES-ONE-1); ordinary visitor recovery is governed by DES-ALL-1.
 | [Parts](#parts) | DES-PRT-1, DES-PRT-2 | 2 Current |
 | [Header, footer and menu](#header-footer-and-menu) | DES-HDR-2, DES-HDR-3, DES-FTR-1, DES-FTR-2, DES-FTR-3, DES-MNU-1, DES-MNU-2, DES-HOM-3, DES-KEEP-1 | 8 Current, 1 Superseded |
 | [The admin](#the-admin) | DES-ADM-1, DES-ADM-2, DES-ADM-3, DES-ADM-4 | 4 Current |
-| [Section cards](#section-cards) | DES-CRD-1, DES-CRD-2, DES-CRD-3, DES-CRD-4, DES-CRD-5, DES-CRD-6, DES-CRD-7 | 5 Current, 2 Planned |
+| [Section cards](#section-cards) | DES-CRD-1, DES-CRD-2, DES-CRD-3, DES-CRD-4, DES-CRD-5, DES-CRD-6, DES-CRD-7 | 7 Current |
 | [Picture First only](#picture-first-only) | DES-ONE-1, DES-ONE-2, DES-ONE-3, DES-ONE-4, DES-ONE-5, DES-ONE-6, DES-ONE-7 | 6 Current, 1 Planned |
 | [Where things live](#where-things-live) | DES-ORG-1, DES-ORG-2, DES-ORG-3, DES-ORG-4, DES-ORG-5, DES-ORG-6 | 6 Current |
 | [The FaberMax app's look](#the-fabermax-apps-look) | DES-APP-1, DES-APP-2, DES-APP-3 | 3 Current |
@@ -1215,7 +1215,7 @@ site can differ from another without either changing until its owner chooses.
 Where each of the ten section cards stands (update this list whenever a card changes):
 
 - Story: photo and words: set out, with Look (DES-CRD-1 to DES-CRD-5).
-- Doors: next, with Look: Doors position (DES-CRD-6, DES-CRD-7).
+- Doors: set out, with Look: Doors position (DES-CRD-6, DES-CRD-7).
 - Text, Call to action, Gallery strip, Scroll collection, Contact and visit, Link list, FAQ,
   Picture scenes: not yet set out.
 
@@ -1315,7 +1315,7 @@ before.
 *Why:* the operator wants every card to read the same way; the doors card is the second, because
 Joyce's site needs a Look choice on it.
 
-Status: Planned
+Status: Current · Implemented by: `frontend/src/site/page-kinds/home/doors.ts` `renderDoorways`; frontend/src/admin/pages/sections/admin/editor/storyCard.ts (doorsLayout, arrangeStoryBar with the Doors kind) and editor/slot.ts (slotEditorHtml doors parts, large door pictures) · Spans: `frontend/src/admin/pages` · Verified by: `frontend/tests/admin/pages/admin/doorways-grid-editor.test.mjs` (bar "1. Doors" with Move up, Move down and Delete; headings Doors then Look; Choose, Change and Remove on each door; no technical names; every door kept across saves and reloads); `frontend/tests/admin/pages/admin/story-card.test.mjs` (story card unchanged).
 
 ### DES-CRD-7
 
@@ -1330,7 +1330,7 @@ can sit differently, and MUST apply alike on the site, in Preview and in exports
 *Why:* Joyce's doors sit too close to the header; from pictures of all three at five screens on
 2027-01-02 the operator chose Centre for Joyce and Same as site for Wendy.
 
-Status: Planned
+Status: Current · Implemented by: `frontend/src/site/page-kinds/home/doors.ts` `doorsPosition`, `renderDoorways`; `frontend/src/site/route.ts` `renderSitePage`; frontend/src/admin/pages/sections/admin/editor/slot.ts (lookChoice "Doors position", readSectionSettings); backend/app/schemas/page_content/slot_section.py (SlotSection.compile_layout refuses any value but centre or low) · Spans: `frontend/src/admin/pages`, `backend/app/schemas` · Verified by: `frontend/tests/site/doors-position-screens.test.mjs` (Joyce's Home: Same as site byte-identical and unclassed; Centre and Low move the doors on laptop and both tablets and not on either phone, at five viewports under both motion settings with no overflow; exports carry the choice); `frontend/tests/admin/pages/admin/doorways-grid-editor.test.mjs` (Same as site first, Centre and Low saved, kept on reload, Same as site stores nothing); backend/tests/services/cms_pages/test_doors_position.py (saved and read back, cleared, unknown values refused without change); `frontend/tests/site/site-fingerprints.test.mjs` and `frontend/tests/site/mary-fingerprint.test.mjs` (Joyce, Wendy and Mary unchanged).
 ## Picture First only
 
 ### DES-ONE-1

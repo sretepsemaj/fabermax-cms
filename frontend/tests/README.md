@@ -26,6 +26,7 @@ Start with the layer you want to check. See the [testing policy](../../TESTING.m
 |---|---|
 | [mary-fingerprint.test.mjs](site/mary-fingerprint.test.mjs) | Compare Mary’s drawn pages and pictures and the complete static export with [drawn.json](site/fixtures/mary/drawn.json) (DES-ORG-5). |
 | [site-fingerprints.test.mjs](site/site-fingerprints.test.mjs) | Compare Joyce's and Wendy's drawn pages and complete static export with each site's `drawn.json`, drawn from `fixtures/<site>/site.json` with its real header and footer. |
+| [doors-position-screens.test.mjs](site/doors-position-screens.test.mjs) | DES-CRD-7 on Joyce's Home: Same as site unchanged, Centre and Low move the doors on laptop and tablets but not phones, at five screens; exports carry the choice. |
 | [site/fixtures/](site/fixtures/) | Mary’s CMS inputs and local WebPs; Joyce's and Wendy's live-data copies (`site.json`) and fingerprints; shared picture-section count cases. |
 | [route.test.ts](site/route.test.ts), [read/](site/read/) and [parts/](site/parts/) | Addresses, CMS mapping, saved section order and shared page chrome. |
 | [package.test.ts](site/package.test.ts) | Named site folders, direct implementations and portable runtime imports. |

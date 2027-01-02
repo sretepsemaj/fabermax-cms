@@ -3,7 +3,7 @@ import { escapeHtml, imageFields, mediaLabel, uploadCollection, uploadMediaRole 
 import { paragraphField, paragraphHelpHtml } from './paragraphHelp';
 import { linkFieldHtml, linkHref, type SitePage } from './slotLink';
 import { bindStoryColors, storyColorField } from './storyColors';
-import { arrangeStoryBar, storyLayout, storyPart } from './storyCard';
+import { arrangeStoryBar, doorsLayout, storyLayout, storyPart } from './storyCard';
 import { pictureCapacityFull } from './pictureLimit';
 import { sectionDraws, type DrawFields } from '../../../../../site/draws';
 
@@ -53,7 +53,9 @@ function valueField(slot: SlotDef, value: unknown, options: SlotEditorOptions, g
 	}
 	if (slot.kind === 'image') {
 		const image = asObject(value);
-		return `${head}${story ? hint : title}${imageFields(image, mediaLabel(options.template), uploadMediaRole(options.template), uploadCollection(options.template), '', false, true, options.pictureFirst || path === 'doors.photo', story ? 'story' : undefined)}</div>`;
+		// A door's picture is shown large, with Choose, Change and Remove, like the story's. @clause DES-CRD-6
+		const large = story || (options.pictureFirst && path === 'doors.photo');
+		return `${head}${story ? hint : title}${imageFields(image, mediaLabel(options.template), uploadMediaRole(options.template), uploadCollection(options.template), '', false, true, options.pictureFirst || path === 'doors.photo', large ? 'story' : undefined)}</div>`;
 	}
 	if (slot.kind === 'link') {
 		return `${head}${linkFieldHtml(story ? hint : title, asObject(value), options.pages ?? [], exampleText, path === 'doors.action' ? 'door' : options.pictureFirst && options.template === 'home', story)}</div>`;
@@ -73,7 +75,8 @@ function valueField(slot: SlotDef, value: unknown, options: SlotEditorOptions, g
 	const fields = slot.fields ?? [];
 	const one = guide.item_names?.[slot.name] ?? 'item';
 	const itemHtml = (item: unknown) => listItem(fields, asObject(item), options, guide, path, one);
-	return `${head}${title}<div class="grid gap-3" data-slot-items data-slot-item-name="${escapeHtml(one)}">${items.map(itemHtml).join('')}</div><button type="button" class="justify-self-start rounded border px-3 py-1 text-sm" data-slot-list-action="add">Add ${/^[aeiou]/i.test(one) ? 'an' : 'a'} ${escapeHtml(one)}</button><template data-slot-item-template>${itemHtml({})}</template></div>`;
+	// In a card set out in parts, the part's heading names the list.
+	return `${head}${story ? hint : title}<div class="grid gap-3" data-slot-items data-slot-item-name="${escapeHtml(one)}">${items.map(itemHtml).join('')}</div><button type="button" class="justify-self-start rounded border px-3 py-1 text-sm" data-slot-list-action="add">Add ${/^[aeiou]/i.test(one) ? 'an' : 'a'} ${escapeHtml(one)}</button><template data-slot-item-template>${itemHtml({})}</template></div>`;
 }
 
 function listItem(fields: SlotDef[], item: Record<string, unknown>, options: SlotEditorOptions, guide: LayoutGuide, list: string, one: string): string {
@@ -97,13 +100,16 @@ export function numberListItems(root: ParentNode): void {
 	});
 }
 
+/** One Look choice, "Same as site" first; only another choice is saved. @clause DES-CRD-2 */
+function lookChoice(settings: Record<string, unknown>, name: string, key: string, choices: Record<string, string>): string {
+	const options = Object.entries({ '': 'Same as site', ...choices }).map(([value, text]) =>
+		`<option value="${value}"${value === settings[key] ? ' selected' : ''}>${text}</option>`).join('');
+	return `<label class="grid gap-1 text-sm font-semibold">${name}<select class="${field} font-normal" data-story-choice="${key}">${options}</select></label>`;
+}
+
 /** @clause DES-CRD-2, DES-CRD-3 */
 function storyLook(settings: Record<string, unknown>): string {
-	const select = (name: string, key: string, choices: Record<string, string>) => {
-		const options = Object.entries({ '': 'Same as site', ...choices }).map(([value, text]) =>
-			`<option value="${value}"${value === settings[key] ? ' selected' : ''}>${text}</option>`).join('');
-		return `<label class="grid gap-1 text-sm font-semibold">${name}<select class="${field} font-normal" data-story-choice="${key}">${options}</select></label>`;
-	};
+	const select = (name: string, key: string, choices: Record<string, string>) => lookChoice(settings, name, key, choices);
 	return select('Picture size', 'picture_size', { half: 'Half and half', larger: 'Picture larger' })
 		+ select('Picture side', 'picture_side', { left: 'Left', right: 'Right' })
 		+ select('Words line up', 'words_align', { left: 'Left', center: 'Centre' })
@@ -124,6 +130,13 @@ export function slotEditorHtml(content: SlotContent, options: SlotEditorOptions,
 			+ storyPart('Words', ['eyebrow', 'title', 'story'].map(render).join(''))
 			+ storyPart('Button', render('action'));
 		return (parts ? `<div class="grid gap-4" data-slot-fields data-story-fields>${parts}</div>` : '') + storyPart('Look', storyLook(settings));
+	}
+	if (options.pictureFirst && layout === doorsLayout) {
+		// @clause DES-CRD-6, DES-CRD-7
+		const slot = slots.find(s => s.name === 'doors');
+		const doors = slot ? storyPart('Doors', valueField(slot, values.doors, options, guide, 'doors', true)) : '';
+		return (doors ? `<div class="grid gap-4" data-slot-fields data-story-fields>${doors}</div>` : '')
+			+ storyPart('Look', lookChoice(settings, 'Doors position', 'doors_position', { centre: 'Centre', low: 'Low' }));
 	}
 	const form = slots.length
 		? `<div class="grid gap-4" data-slot-fields>${slots.map((slot) => valueField(slot, values[slot.name], options, guide)).join('')}</div>`
@@ -162,6 +175,7 @@ export function buildSlotEditors(root: ParentNode, options: Omit<SlotEditorOptio
 		if (options.pictureFirst) {
 			const fields = sectionDraws(options.template, 'slot_section', layout) ?? {};
 			if (card && layout === storyLayout) arrangeStoryBar(card);
+			if (card && layout === doorsLayout) arrangeStoryBar(card, doorsLayout, 'Doors');
 			content.slots = drawnSlots(content.slots ?? [], fields);
 		}
 		mount.innerHTML = slotEditorHtml(content, options, guide, parsed(card?.dataset.sectionSettings), layout);
