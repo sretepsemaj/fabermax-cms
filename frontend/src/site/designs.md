@@ -1322,15 +1322,17 @@ Status: Current · Implemented by: `frontend/src/site/page-kinds/home/doors.ts` 
 **The doors card sets where the doors sit.**
 Look MUST offer "Doors position": Same as site, Centre, Low, following DES-CRD-2. Same as site MUST
 draw the doors exactly as today, just under the header. Centre MUST put the doors in the middle of
-the space between the header and the bottom of the first screen; Low MUST put them at the bottom of
-that space. Where the doors already fill the first screen, as on an upright or sideways phone, the
+the space between the header and the bottom of the first screen, leaving equal space above their
+pictures and below their buttons; Low MUST put them at the bottom of that space. Where the doors already fill the first screen, as on an upright or sideways phone, the
 position MUST change nothing. The choice MUST be saved with that section only, so each site's doors
 can sit differently, and MUST apply alike on the site, in Preview and in exports.
 
 *Why:* Joyce's doors sit too close to the header; from pictures of all three at five screens on
-2027-01-02 the operator chose Centre for Joyce and Same as site for Wendy.
+2027-01-02 the operator chose Centre for Joyce and Same as site for Wendy. Centre first sat about
+27 pixels high, centred above the hidden footer-links row that keeps the footer below the first
+screen; the operator asked for equal space above and below at the same picture size.
 
-Status: Current · Implemented by: `frontend/src/site/page-kinds/home/doors.ts` `doorsPosition`, `renderDoorways`; `frontend/src/site/route.ts` `renderSitePage`; frontend/src/admin/pages/sections/admin/editor/slot.ts (lookChoice "Doors position", readSectionSettings); backend/app/schemas/page_content/slot_section.py (SlotSection.compile_layout refuses any value but centre or low) · Spans: `frontend/src/admin/pages`, `backend/app/schemas` · Verified by: `frontend/tests/site/doors-position-screens.test.mjs` (Joyce's Home: Same as site byte-identical and unclassed; Centre and Low move the doors on laptop and both tablets and not on either phone, at five viewports under both motion settings with no overflow; exports carry the choice); `frontend/tests/admin/pages/admin/doorways-grid-editor.test.mjs` (Same as site first, Centre and Low saved, kept on reload, Same as site stores nothing); backend/tests/services/cms_pages/test_doors_position.py (saved and read back, cleared, unknown values refused without change); `frontend/tests/site/site-fingerprints.test.mjs` and `frontend/tests/site/mary-fingerprint.test.mjs` (Joyce, Wendy and Mary unchanged).
+Status: Current · Implemented by: `frontend/src/site/page-kinds/home/doors.ts` `doorsPosition`, `renderDoorways`; `frontend/src/site/route.ts` `renderSitePage`; frontend/src/admin/pages/sections/admin/editor/slot.ts (lookChoice "Doors position", readSectionSettings); backend/app/schemas/page_content/slot_section.py (SlotSection.compile_layout refuses any value but centre or low) · Spans: `frontend/src/admin/pages`, `backend/app/schemas` · Verified by: `frontend/tests/site/doors-position-screens.test.mjs` (Joyce's and Wendy's Homes: Same as site byte-identical and unclassed; Centre and Low move the doors on laptop and both tablets, Centre with equal space above the pictures and below the buttons within 2 pixels; on either phone nothing moves and Centre keeps the page height and footer position, at five viewports under both motion settings with no overflow; exports carry the choice); `frontend/tests/admin/pages/admin/doorways-grid-editor.test.mjs` (Same as site first, Centre and Low saved, kept on reload, Same as site stores nothing); backend/tests/services/cms_pages/test_doors_position.py (saved and read back, cleared, unknown values refused without change); `frontend/tests/site/site-fingerprints.test.mjs` and `frontend/tests/site/mary-fingerprint.test.mjs` (Joyce, Wendy and Mary unchanged).
 ## Picture First only
 
 ### DES-ONE-1

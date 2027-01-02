@@ -763,7 +763,7 @@ Written in [designs.md, Section cards](frontend/src/site/designs.md#section-card
 | <a id="des-crd-4"></a>[DES-CRD-4](frontend/src/site/designs.md#des-crd-4) | `81c464aed38a` | Current | The story card sets how its words look. | [mapSections](frontend/src/site/read/sections.ts), [StorySection](frontend/src/site/page-kinds/content/index.ts), [wordClasses](frontend/src/site/page-kinds/content/words.ts), [renderContentStory](frontend/src/site/page-kinds/content/story.ts) |
 | <a id="des-crd-5"></a>[DES-CRD-5](frontend/src/site/designs.md#des-crd-5) | `581a52c433b8` | Current | Black and white are always one click away. | — |
 | <a id="des-crd-6"></a>[DES-CRD-6](frontend/src/site/designs.md#des-crd-6) | `2fb14b19e28e` | Current | The doors card reads in the story card's order. | [renderDoorways](frontend/src/site/page-kinds/home/doors.ts) |
-| <a id="des-crd-7"></a>[DES-CRD-7](frontend/src/site/designs.md#des-crd-7) | `f4e54cbd8b51` | Current | The doors card sets where the doors sit. | [doorsPosition](frontend/src/site/page-kinds/home/doors.ts), [renderDoorways](frontend/src/site/page-kinds/home/doors.ts), [renderSitePage](frontend/src/site/route.ts) |
+| <a id="des-crd-7"></a>[DES-CRD-7](frontend/src/site/designs.md#des-crd-7) | `e158fc0072f8` | Current | The doors card sets where the doors sit. | [doorsPosition](frontend/src/site/page-kinds/home/doors.ts), [renderDoorways](frontend/src/site/page-kinds/home/doors.ts), [renderSitePage](frontend/src/site/route.ts) |
 
 History, newest first:
 
