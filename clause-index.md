@@ -809,7 +809,7 @@ Written in [designs.md, Where things live](frontend/src/site/designs.md#where-th
 | <a id="des-org-2"></a>[DES-ORG-2](frontend/src/site/designs.md#des-org-2) | `a808071bc043` | Current | Folders in site/ say what they draw. | [renderSitePage](frontend/src/site/route.ts), [fromCms](frontend/src/site/read/cms.ts), [renderHome](frontend/src/site/page-kinds/home/index.ts), [pictureFirst](frontend/src/site/style/index.ts) |
 | <a id="des-org-3"></a>[DES-ORG-3](frontend/src/site/designs.md#des-org-3) | `d257ab99b01a` | Current | Folders in admin/ match the tiles on admin Home. | [homeTiles](frontend/src/admin/home/tiles.ts) |
 | <a id="des-org-4"></a>[DES-ORG-4](frontend/src/site/designs.md#des-org-4) | `65de0e8d6f8e` | Current | No dead code. | — |
-| <a id="des-org-5"></a>[DES-ORG-5](frontend/src/site/designs.md#des-org-5) | `7e783704d1a6` | Current | One living drawing check instead of frozen copies. | — |
+| <a id="des-org-5"></a>[DES-ORG-5](frontend/src/site/designs.md#des-org-5) | `14d46d10ab44` | Current | One living drawing check instead of frozen copies. | — |
 | <a id="des-org-6"></a>[DES-ORG-6](frontend/src/site/designs.md#des-org-6) | `a9c2931f134d` | Current | READMEs are maps. | — |
 
 History, newest first:

@@ -25,14 +25,15 @@ Start with the layer you want to check. See the [testing policy](../../TESTING.m
 | Entry | Purpose |
 |---|---|
 | [mary-fingerprint.test.mjs](site/mary-fingerprint.test.mjs) | Compare Mary’s drawn pages and pictures and the complete static export with [drawn.json](site/fixtures/mary/drawn.json) (DES-ORG-5). |
-| [site/fixtures/](site/fixtures/) | Mary’s CMS inputs and local WebPs; shared picture-section count cases. |
+| [site-fingerprints.test.mjs](site/site-fingerprints.test.mjs) | Compare Joyce's and Wendy's drawn pages and complete static export with each site's `drawn.json`, drawn from `fixtures/<site>/site.json` with its real header and footer. |
+| [site/fixtures/](site/fixtures/) | Mary’s CMS inputs and local WebPs; Joyce's and Wendy's live-data copies (`site.json`) and fingerprints; shared picture-section count cases. |
 | [route.test.ts](site/route.test.ts), [read/](site/read/) and [parts/](site/parts/) | Addresses, CMS mapping, saved section order and shared page chrome. |
 | [package.test.ts](site/package.test.ts) | Named site folders, direct implementations and portable runtime imports. |
 | [page-kinds/](site/page-kinds/) and [style/](site/style/) | Template contracts, rendered documents, styles and shared chrome. |
 | [motion/](site/motion/) and [screens/](site/screens/) | Slide clocks, scroll transitions, reduced motion and named screen rules; sibling `*-screens` tests check page geometry in a browser. |
 | [single-design.test.mjs](site/single-design.test.mjs) | One public drawing across stored settings and one design in the rules. |
 
-For a deliberate drawing change only: run `npm run mary:fingerprint` from `frontend/` and commit `drawn.json` with the change.
+For a deliberate drawing change only: run `npm run mary:fingerprint` (or `npm run site:fingerprint joycerobins` / `wendyfostercreative`) from `frontend/` and commit the affected `drawn.json` with the change.
 
 ## Routes and editing
 
@@ -51,7 +52,7 @@ Paths below are relative to [support/](support/).
 
 | Entry | Purpose |
 |---|---|
-| `mary-fingerprint.mjs` | Orchestrate the visitor and artifact inventories used by the fingerprint test and deliberate refresh. |
+| `mary-fingerprint.mjs` | Orchestrate the visitor and artifact inventories used by the fingerprint tests and deliberate refresh; takes a fixture name (default `mary`). |
 | `mary-pages.mjs`, `mary-export.py`, `mary-calendar.mjs` | Load visitor pages through Vite, build the static export and fix the calendar for both drawings. |
 | `admin-boundary-app.mjs`, `admin-boundary-backend.mjs`, `admin-boundary-documents.mjs` | Build the in-process admin app, supply its API responses and draw visitor and snapshot-export documents for comparison. |
 | `frontend-import-audit.mjs` | Inventory dependencies from Astro, scripts and CSS and follow imports from framework, export and test entry points. |

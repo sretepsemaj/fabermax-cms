@@ -1458,14 +1458,18 @@ Status: Current · Implemented by: `frontend/src/site/draws.ts` (sectionDraws ch
 **One living drawing check instead of frozen copies.**
 Tests MUST NOT keep frozen copies of the drawing code, and MUST NOT require it to stay identical to an
 earlier version. One test MUST compare Mary's drawn pages, pictures and export with a saved
-fingerprint. A deliberate design change refreshes that fingerprint with one named command, in
-the same commit as the change. Byte-for-byte proof that a change leaves Mary alone is made
-against that fingerprint.
+fingerprint. Joyce's and Wendy's approved sites (`joycerobins`, `wendyfostercreative`) MUST be
+held the same way, each drawn from a copy of its live data with its real header and footer, so a
+change made for one site is caught wherever it reaches another. A deliberate design change
+refreshes the affected fingerprints with one named command each (`npm run mary:fingerprint`,
+`npm run site:fingerprint <name>`), in the same commit as the change. Byte-for-byte proof that a
+change leaves these sites alone is made against their fingerprints.
 
 *Why:* each build added a frozen copy to prove nothing changed, and together they block every
-later design change, such as making story words solid.
+later design change, such as making story words solid. Joyce's and Wendy's were added on 2027-01-02, before
+giving sections their own options, so one site's corrections cannot move another.
 
-Status: Current · Implemented by: frontend/tests/support/mary-fingerprint.mjs (drawFingerprint builds and inventories the fixture); `frontend/src/site/route.ts` (renderSitePage supplies the actual drawing) · Spans: `frontend/tests`, `backend/app/services/export` · Verified by: `frontend/tests/site/mary-fingerprint.test.mjs` "DES-ORG-5: Mary visitor pages and complete publish artifact".
+Status: Current · Implemented by: frontend/tests/support/mary-fingerprint.mjs (drawFingerprint builds and inventories the fixture); `frontend/src/site/route.ts` (renderSitePage supplies the actual drawing) · Spans: `frontend/tests`, `backend/app/services/export` · Verified by: `frontend/tests/site/mary-fingerprint.test.mjs` "DES-ORG-5: Mary visitor pages and complete publish artifact"; `frontend/tests/site/site-fingerprints.test.mjs` "DES-ORG-5: joycerobins visitor pages and complete publish artifact" and the same for wendyfostercreative (fixtures converted from the live rows through the backend's public queries; a changed door title fails both the page and its export).
 
 ### DES-ORG-6
 
